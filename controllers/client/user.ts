@@ -148,73 +148,112 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
 // [ GET ] /user/profile
 export const profile = async (req: Request, res: Response) => {
   res.render('client/pages/user/profile', {
-    titlePage: 'Hồ sơ cá nhân',
+    titlePage: 'Profile',
     currentPath: '/user/profile'
   })
 }
 
-// // [ POST ] /user/profile
-// export const profilePost = async (req: Request, res: Response) => {
-//   try {
-//     const userId = res.locals.user.id
-//     const { fullName, phone } = req.body
+// [ POST ] /user/profile
+export const profilePost = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id
+    const { fullName, phone, avatar } = req.body
 
-//     if (!fullName || fullName.trim() === '') {
-//       return res.redirect('/user/profile')
-//     }
+    if (!fullName || fullName.trim() === '') {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Full name cannot be left blank!'
+      })
+    }
 
-//     const updateData: any = {
-//       fullName: fullName.trim(),
-//       phone: phone ? phone.trim() : null
-//     }
+    const updateData: any = {
+      fullName: fullName.trim(),
+      phone: phone ? phone.trim() : null
+    }
 
-//     if (req.file) {
-//       // Nếu lưu local Multer: `/uploads/${req.file.filename}`
-//       // Nếu lưu Cloudinary: `req.file.path`
-//       updateData.avatar = req.file.path
-//     }
+    if (avatar) {
+      updateData.avatar = avatar
+    }
 
-//     await User.update(updateData, {
-//       where: { id: userId }
-//     })
+    await User.update(updateData, {
+      where: { id: userId }
+    })
 
-//     return res.redirect('/user/profile')
-//   } catch (error) {
-//     console.error('Update Profile Error:', error)
-//     return res.redirect('/user/profile')
-//   }
-// }
+    return res.status(200).json({
+      status: 'success',
+      message: 'Profile updated successfully!',
+      data: updateData
+    })
+  } catch (error) {
+    console.error('Update Profile Error:', error)
+    return res.status(500).json({
+      status: 'error',
+      message: 'An error occurred; please try again!'
+    })
+  }
+}
 
-// // [ POST ] /user/change-password
-// export const changePasswordPost = async (req: Request, res: Response) => {
-//   try {
-//     const userId = res.locals.user.id
-//     const { currentPassword, newPassword, confirmPassword } = req.body
+// [ POST ] /user/change-password
+export const changePasswordPost = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id
+    const { currentPassword, newPassword, confirmPassword } = req.body
 
-//     if (!currentPassword || !newPassword || !confirmPassword || newPassword.length < 6 || newPassword !== confirmPassword) {
-//       return res.redirect('/user/profile?tab=security')
-//     }
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Please enter the complete password information!'
+      })
+    }
 
-//     const user: any = await User.findOne({
-//       where: { id: userId, deleted: false }
-//     })
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'The new password must be at least 6 characters long!'
+      })
+    }
 
-//     if (!user) return res.redirect('/user/login')
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'The new password confirmation does not match!'
+      })
+    }
 
-//     const isMatch = await bcrypt.compare(currentPassword, user.password)
-//     if (!isMatch) {
-//       return res.redirect('/user/profile?tab=security')
-//     }
+    const user: any = await User.findOne({
+      where: { id: userId, deleted: false }
+    })
 
-//     const hashedPassword = await bcrypt.hash(newPassword, 10)
-//     await User.update(
-//       { password: hashedPassword },
-//       { where: { id: userId } }
-//     )
+    if (!user) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Login session expired!'
+      })
+    }
 
-//     return res.redirect('/user/profile?tab=security')
-//   } catch (error) {
-//     console.error('Change Password Error:', error)
-//     return res.redirect('/user/profile?tab=security')
-//   }
-// }
+    const isMatch = await bcrypt.compare(currentPassword, user.password)
+    if (!isMatch) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'The current password is incorrect!'
+      })
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10)
+    await User.update(
+      { password: hashedPassword },
+      { where: { id: userId } }
+    )
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Password changed successfully!'
+    })
+  } catch (error) {
+    console.error('Change Password Error:', error)
+    return res.status(500).json({
+      status: 'error',
+      message: 'Password change failed please try again!'
+    })
+  }
+}

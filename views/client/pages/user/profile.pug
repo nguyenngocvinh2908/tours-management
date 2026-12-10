@@ -70,7 +70,7 @@ block main
                     h4.fw-bold.mb-1 Personal Profile
                     p.text-muted.extra-small.mb-0 Manage contact information displayed on the system
 
-                form(action="/user/profile" method="POST" enctype="multipart/form-data")
+                form#formUpdateProfile(action="/user/profile" method="POST" enctype="multipart/form-data")
                   //- Input file ẩn nằm trong form để gửi kèm ảnh khi submit
                   input#avatarInput.d-none(type="file" name="avatar" accept="image/*")
 
@@ -84,7 +84,7 @@ block main
                           type="text"
                           name="fullName"
                           value=user.fullName
-                          placeholder="Nhập họ và tên của bạn"
+                          placeholder="Enter your full name"
                         )
 
                     .col-md-6
@@ -96,7 +96,7 @@ block main
                           type="tel"
                           name="phone"
                           value=(user.phone || '')
-                          placeholder="Nhập số điện thoại liên hệ"
+                          placeholder="Enter contact phone number"
                         )
 
                     .col-12
@@ -126,13 +126,13 @@ block main
                     h4.fw-bold.mb-1 Change Password
                     p.text-muted.extra-small.mb-0 Ensure your account uses a strong password to protect your information.
 
-                form(action="/user/change-password" method="POST" style="max-width: 480px;")
+                form#formChangePassword(action="/user/change-password" method="POST" style="max-width: 480px;")
                   .mb-3
                     label.form-label.fw-semibold.small(for="currentPassword") Current Password
                     input#currentPassword.form-control(
                       type="password"
                       name="currentPassword"
-                      placeholder="Nhập mật khẩu đang sử dụng"
+                      placeholder="Enter your current password"
                     )
 
                   .mb-3
@@ -140,7 +140,7 @@ block main
                     input#newPassword.form-control(
                       type="password"
                       name="newPassword"
-                      placeholder="Tối thiểu 6 ký tự"
+                      placeholder="At least 6 characters"
                     )
 
                   .mb-4
@@ -148,9 +148,12 @@ block main
                     input#confirmPassword.form-control(
                       type="password"
                       name="confirmPassword"
-                      placeholder="Nhập lại mật khẩu mới"
+                      placeholder="Re-enter the new password"
                     )
 
                   button.btn.btn-outline-primary.px-4.py-2(type="submit")
                     i.fa-solid.fa-key.me-2
-                    | Update Password 
+                    | Update Password
+
+block script
+  script(src="/client/js/profile.js")
