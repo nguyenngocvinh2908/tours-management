@@ -1,83 +1,86 @@
 extends ../../layouts/default.pug
 
+block head
+  link(rel="stylesheet" href="/client/css/checkout.css")
+
 block main
-  .container.my-5
-    .card.border-0.shadow-lg.rounded-4.overflow-hidden.mx-auto(style="max-width: 580px;")
-      // Card Header
-      .card-header.bg-primary.bg-gradient.text-white.text-center.py-4.border-0
-        .mb-2
-          i.fa-solid.fa-shield-halved.fs-1
-        h4.fw-bold.mb-0 Checkout Status
+  .container.py-5
+    .receipt-card.mx-auto#orderContainer(
+      data-order-code=order.code
+      data-expire-at=order.expireAt ? order.expireAt.toISOString() : ''
+      data-payment-status=order.paymentStatus
+      style="max-width: 540px;"
+    )
+      //- 1. TRẠNG THÁI ĐÃ THANH TOÁN (PAID)
+      if order.paymentStatus === 'paid'
+        .text-center.py-3
+          .status-circle.status-success.mb-3
+            i.fa-solid.fa-check
+          span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1.mb-2 Confirmed
+          h3.fw-bold.mb-2 Payment Successful
+          p.text-muted.small.mb-4
+            | Your booking reference is 
+            strong.text-primary ##{order.code}
+            | . A confirmation email with your itinerary has been sent.
 
-      // Card Body Container
-      .card-body.p-4.p-md-5.text-center#orderContainer(
-        data-order-code=order.code 
-        data-expire-at=order.expireAt ? order.expireAt.toISOString() : '' 
-        data-payment-status=order.paymentStatus
-      )
-        // 1. ĐÃ THANH TOÁN (PAID)
-        if order.paymentStatus === 'paid'
-          .status-box.py-3
-            .icon-wrapper.bg-success-subtle.text-success.rounded-circle.d-inline-flex.align-items-center.justify-content-center.mb-3(style="width: 80px; height: 80px;")
-              i.fa-solid.fa-check.fs-1
-            h3.fw-bold.text-dark Payment Successful!
-            p.text-muted Your booking 
-              strong.text-primary ##{order.code}
-              |  has been confirmed.
+      //- 2. TRẠNG THÁI CHỜ CHUYỂN KHOẢN QR (UNPAID - BANK TRANSFER)
+      else if order.paymentMethod === 'bank_transfer'
+        .text-center#pendingState
+          .d-inline-flex.align-items-center.gap-2.bg-warning-subtle.text-warning-emphasis.px-3.py-1.rounded-pill.small.fw-semibold.mb-3
+            span.spinner-grow.spinner-grow-sm(role="status")
+            span#statusTitle Awaiting Bank Transfer
 
-          // 2. CHỜ THANH TOÁN (UNPAID - BANK TRANSFER)
-        else if order.paymentMethod === 'bank_transfer'
-          .status-box.py-2#pendingState
-            .d-flex.align-items-center.justify-content-center.gap-2.mb-1
-              span.spinner-grow.spinner-grow-sm.text-warning(role="status")
-              h4.fw-bold.text-dark.mb-0#statusTitle Awaiting Payment...
-            p.text-muted.small Scan QR code with any banking app to complete payment.
+          h3.fw-bold.mb-1 Complete Your Payment
+          p.text-muted.small.mb-3 Scan the QR code below with any banking app. Status updates automatically.
 
-            // Modern Timer Badge
-            .timer-badge.d-inline-flex.align-items-center.gap-2.bg-danger-subtle.text-danger.px-3.py-2.rounded-pill.my-3#timerContainer
-              i.fa-regular.fa-clock.fs-6
-              span.small.fw-semibold Expire in:
-              span.fw-bold.font-monospace.fs-6#countdownTimer --:--
+          //- Đồng hồ đếm ngược thời gian giữ chỗ
+          .timer-pill.mb-4#timerContainer
+            i.fa-regular.fa-clock.me-2
+            span.small Expires in: 
+            strong.font-monospace.ms-1#countdownTimer --:--
 
-            // QR Code Container
-            .qr-wrapper.bg-light.p-3.rounded-4.border.shadow-sm.my-3#qrSection
-              .text-center
-                img.img-fluid.rounded-3.bg-white.p-2.border#qrImage(
-                  src=qrCodeUrl
-                  alt="VietQR Payment Code"
-                  style="max-width: 240px;"
-                )
-              
-              // Payment Information Details
-              .bank-info-box.bg-white.rounded-3.p-3.border.mt-3.text-start.small
-                .d-flex.justify-content-between.align-items-center.mb-2.pb-2.border-bottom
-                  span.text-muted Amount Due:
-                  strong.text-danger.fs-6 #{order.totalPrice.toLocaleString('vi-VN')} đ
-                .d-flex.justify-content-between.align-items-center
-                  span.text-muted Transfer Content:
-                  .d-flex.align-items-center.gap-2
-                    strong.text-primary.font-monospace#orderCodeText= order.code
-                    button.btn.btn-sm.btn-light.p-1.py-0.border(type="button" onclick=`navigator.clipboard.writeText('${order.code}')`)
-                      i.fa-regular.fa-copy.small
+          //- Khung mã QR & Thông tin chuyển khoản
+          .qr-box.p-3.rounded-4.mb-3#qrSection
+            img.img-fluid.rounded-3.bg-white.p-2#qrImage(
+              src=qrCodeUrl
+              alt="VietQR Payment Code"
+              style="max-width: 220px;"
+            )
 
-          // 3. THANH TOÁN TIỀN MẶT (CASH)
-        else
-          .status-box.py-3
-            .icon-wrapper.bg-primary-subtle.text-primary.rounded-circle.d-inline-flex.align-items-center.justify-content-center.mb-3(style="width: 80px; height: 80px;")
-              i.fa-solid.fa-receipt.fs-1
-            h3.fw-bold.text-dark Booking Order Created!
-            p.text-muted Your order 
-              strong.text-primary ##{order.code}
-              |  has been placed successfully. Please pay upon arrival.
+            .transfer-details.mt-3.text-start
+              .transfer-row
+                span.text-muted Amount Due
+                //- Số tiền thanh toán theo USD ($)
+                strong.fs-5.text-primary $#{order.totalPrice.toLocaleString('en-US')}
+              .transfer-row
+                span.text-muted Transfer Note
+                .d-flex.align-items-center.gap-2
+                  strong.font-monospace#orderCodeText= order.code
+                  button.btn.btn-sm.btn-outline-secondary.py-0.px-2(
+                    type="button"
+                    title="Copy code"
+                    onclick=`navigator.clipboard.writeText('${order.code}'); showToast('Order code copied!')`
+                  )
+                    i.fa-regular.fa-copy.small
 
-        // Action Buttons
-        .d-flex.flex-column.flex-sm-row.justify-content-center.gap-2.mt-4.pt-2.border-top
-          a.btn.btn-outline-secondary.rounded-3.px-4.py-2(href="/tours")
-            i.fa-solid.fa-compass.me-2
-            | Explore Tours
-          a.btn.btn-primary.rounded-3.px-4.py-2(href="/")
-            i.fa-solid.fa-house.me-2
-            | Back to Home
+      //- 3. TRẠNG THÁI THANH TOÁN TIỀN MẶT (CASH)
+      else
+        .text-center.py-3
+          .status-circle.status-primary.mb-3
+            i.fa-solid.fa-receipt
+          span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-1.mb-2 Reserved
+          h3.fw-bold.mb-2 Booking Confirmed
+          p.text-muted.small.mb-4
+            | Your reservation 
+            strong.text-primary ##{order.code}
+            |  is locked in. Please complete payment at our office or upon arrival.
+
+      //- Nút điều hướng cuối biên lai
+      .d-flex.flex-column.flex-sm-row.justify-content-center.gap-2.mt-4.pt-4.receipt-footer
+        a.btn.btn-outline-secondary.rounded-pill.px-4(href="/tours")
+          | Explore More Tours
+        a.btn.btn-primary.rounded-pill.px-4(href="/")
+          | Back to Home
 
 block script
   script(src="/client/js/payment-status.js")

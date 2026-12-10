@@ -5,8 +5,8 @@ const router: Router = Router()
 
 router.get('/', controller.index)
 
-router.get('/:slugCategory', controller.toursOfCategory)
+router.get('/:slugCategory', controller.category)
 
-router.get('/detail/:slugTour', controller.detail)
+router.get('/detail/:slug', controller.detail)
 
 export const TourRouter: Router = router

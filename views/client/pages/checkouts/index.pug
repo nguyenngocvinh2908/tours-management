@@ -4,149 +4,185 @@ block head
   link(rel="stylesheet" href="/client/css/checkout.css")
 
 block main
-  .container.my-5
-    .checkout-header.mb-4
-      h2.fw-bold.text-dark.m-0
-        i.fa-solid.fa-shield-halved.me-2.text-primary
-        | Complete Your Booking
-      p.text-muted.mt-1 Please fill in your contact information and select a payment option.
+  //- PHẦN HEADER & TIẾN TRÌNH ĐẶT TOUR
+  section.checkout-topbar
+    .container
+      .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
+        div
+          nav(aria-label="breadcrumb")
+            ol.breadcrumb.small.mb-1
+              li.breadcrumb-item
+                a.text-decoration-none(href="/") Home
+              li.breadcrumb-item
+                a.text-decoration-none(href="/cart") Cart
+              li.breadcrumb-item.active(aria-current="page") Checkout
+          h1.h3.fw-bold.mb-0 Complete Your Booking
 
+        //- Thanh tiến trình 3 bước gọn gàng
+        .checkout-steps.d-flex.align-items-center.gap-2.small
+          span.step-item.completed
+            i.fa-solid.fa-check.me-1
+            | 1. Cart
+          i.fa-solid.fa-chevron-right.text-muted.opacity-50
+          span.step-item.active 2. Details & Payment
+          i.fa-solid.fa-chevron-right.text-muted.opacity-50
+          span.step-item 3. Confirmation
+
+  .container.py-4.py-lg-5
     form#formCheckout(action="/checkout/order" method="POST")
-      .row.g-4
-        // CỘT TRÁI: THÔNG TIN KHÁCH HÀNG & THANH TOÁN
+      .row.g-4.g-lg-5
+        //- CỘT TRÁI: THÔNG TIN LIÊN HỆ & PHƯƠNG THỨC THANH TOÁN
         .col-12.col-lg-7
-          .card.checkout-card.border-0.shadow-sm.rounded-4.mb-4
-            .card-body.p-4
-              h5.card-title.fw-bold.text-dark.mb-3
-                i.fa-solid.fa-user.me-2.text-primary
-                | Contact Information
-              
-              .row.g-3
-                .col-12
-                  label.form-label.fw-semibold(for="fullName") Full Name 
-                    span.text-danger *
-                  input.form-control.form-control-lg#fullName(
-                    type="text"
-                    name="fullName"
-                    placeholder="e.g. Nguyen Van A"
-                  )
+          //- Khối 1: Thông tin hành khách
+          .checkout-panel.mb-4
+            .panel-header.mb-4
+              h5.fw-bold.mb-1 Traveler Contact Details
+              p.text-muted.small.mb-0 We will send your e-ticket and booking confirmation to this email.
 
-                .col-md-6
-                  label.form-label.fw-semibold(for="phone") Phone Number 
-                    span.text-danger *
-                  input.form-control.form-control-lg#phone(
-                    type="tel"
-                    name="phone"
-                    placeholder="e.g. 0987654321"
-                  )
+            .row.g-3
+              .col-12
+                label.form-label.small.fw-semibold(for="fullName")
+                  | Full Name 
+                  span.text-danger *
+                input.form-control.checkout-input#fullName(
+                  type="text"
+                  name="fullName"
+                  placeholder="Enter your full name"
+                )
 
-                .col-md-6
-                  label.form-label.fw-semibold(for="email") Email Address 
-                    span.text-danger *
-                  input.form-control.form-control-lg#email(
-                    type="email"
-                    name="email"
-                    placeholder="e.g. example@gmail.com"
-                  )
+              .col-md-6
+                label.form-label.small.fw-semibold(for="phone")
+                  | Phone Number 
+                  span.text-danger *
+                input.form-control.checkout-input#phone(
+                  type="tel"
+                  name="phone"
+                  placeholder="+84 987 654 321"
+                )
 
-                .col-12
-                  label.form-label.fw-semibold(for="address") Address
-                  input.form-control.form-control-lg#address(
-                    type="text"
-                    name="address"
-                    placeholder="e.g. 123 Street Name, Ward, District, City"
-                  )
+              .col-md-6
+                label.form-label.small.fw-semibold(for="email")
+                  | Email Address 
+                  span.text-danger *
+                input.form-control.checkout-input#email(
+                  type="email"
+                  name="email"
+                  placeholder="name@example.com"
+                )
 
-                .col-12
-                  label.form-label.fw-semibold(for="note") Special Requests / Note
-                  textarea.form-control#note(
-                    name="note"
-                    rows="3"
-                    placeholder="Notes for tour guide, dietary requirements, etc."
-                  )
+              .col-12
+                label.form-label.small.fw-semibold(for="address")
+                  | Billing / Pickup Address 
+                  span.text-danger *
+                input.form-control.checkout-input#address(
+                  type="text"
+                  name="address"
+                  placeholder="Street address, district, city"
+                )
 
-          // Phương thức thanh toán
-          .card.checkout-card.border-0.shadow-sm.rounded-4
-            .card-body.p-4
-              h5.card-title.fw-bold.text-dark.mb-3
-                i.fa-solid.fa-credit-card.me-2.text-primary
-                | Payment Method
+              .col-12
+                label.form-label.small.fw-semibold(for="note") Special Requests (Optional)
+                textarea.form-control.checkout-input#note(
+                  name="note"
+                  rows="3"
+                  placeholder="Dietary preferences, hotel pickup details, or notes for your guide..."
+                )
 
-              .payment-options.d-flex.flex-column.gap-3
-                label.payment-option-card.d-flex.align-items-center.p-3.rounded-3
-                  input.form-check-input.me-3(
-                    type="radio"
-                    name="paymentMethod"
-                    value="cash"
-                    checked
-                  )
-                  .d-flex.align-items-center.justify-content-between.w-100
-                    div
-                      .fw-bold.text-dark Pay at Office / Cash
-                      .small.text-muted Pay cash upon receiving physical tickets or at office
-                    i.fa-solid.fa-money-bill-wave.fs-4.text-success
+          //- Khối 2: Chọn phương thức thanh toán
+          .checkout-panel
+            .panel-header.mb-4
+              h5.fw-bold.mb-1 Payment Method
+              p.text-muted.small.mb-0 All transactions are secure and encrypted.
 
-                label.payment-option-card.d-flex.align-items-center.p-3.rounded-3
-                  input.form-check-input.me-3(
-                    type="radio"
-                    name="paymentMethod"
-                    value="bank_transfer"
-                  )
-                  .d-flex.align-items-center.justify-content-between.w-100
-                    div
-                      .fw-bold.text-dark Bank Transfer (VietQR)
-                      .small.text-muted Scan VietQR code for instant payment processing
-                    i.fa-solid.fa-qrcode.fs-4.text-primary
+            .payment-options.d-flex.flex-column.gap-3
+              label.payment-option-card
+                input.form-check-input.payment-radio(
+                  type="radio"
+                  name="paymentMethod"
+                  value="cash"
+                  checked
+                )
+                .payment-option-body
+                  div
+                    .fw-bold.payment-title Pay at Office / Cash
+                    .small.text-muted Settle in cash at our office or upon receiving physical tickets.
+                  span.payment-icon-box
+                    i.fa-solid.fa-money-bill-wave
 
-        // CỘT PHẢI: TÓM TẮT ĐƠN HÀNG THỰC TẾ
+              label.payment-option-card
+                input.form-check-input.payment-radio(
+                  type="radio"
+                  name="paymentMethod"
+                  value="bank_transfer"
+                )
+                .payment-option-body
+                  div
+                    .fw-bold.payment-title Instant Bank Transfer (VietQR)
+                    .small.text-muted Scan QR code with your banking app for automatic confirmation.
+                  span.payment-icon-box
+                    i.fa-solid.fa-qrcode
+
+        //- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG (STICKY)
         .col-12.col-lg-5
-          .card.checkout-summary-card.border-0.shadow-sm.rounded-4.p-4.sticky-top(style="top: 30px; z-index: 10;")
-            h5.fw-bold.text-dark.mb-3 Order Review
+          .checkout-panel.checkout-summary-sticky
+            .d-flex.align-items-center.justify-content-between.mb-3
+              h5.fw-bold.mb-0 Order Summary
+              a.small.text-decoration-none(href="/cart") Edit Cart
 
+            //- Danh sách tour đặt
             .checkout-items.mb-3
               each item in cart.items
-                .d-flex.align-items-center.gap-3.py-2.border-bottom
-                  img.rounded-3.object-fit-cover.shadow-sm(
-                    src=item.tour.images[0]
-                    alt=item.tour.title
-                    style="width: 65px; height: 50px;"
-                  )
-                  .flex-grow-1
-                    .fw-bold.text-dark.line-clamp-1.small= item.tour.title
-                    .text-muted.extra-small Qty: x#{item.quantity}
-                  .text-end
-                    .fw-bold.text-danger.small #{item.totalPrice.toLocaleString('vi-VN')}đ
+                .checkout-item-row
+                  .position-relative.flex-shrink-0
+                    img.rounded-3.object-fit-cover(
+                      src=(item.tour.images && item.tour.images.length > 0 ? item.tour.images[0] : '/images/default-tour.jpg')
+                      alt=item.tour.title
+                      style="width: 68px; height: 52px;"
+                    )
+                    span.item-qty-pill #{item.quantity}
+                  .flex-grow-1.min-w-0
+                    .fw-semibold.text-truncate.small.item-title= item.tour.title
+                    .text-muted.extra-small #{item.quantity} × $#{item.priceSpecial.toLocaleString('en-US')}
+                  .text-end.flex-shrink-0
+                    //- Thành tiền từng tour theo USD ($)
+                    .fw-bold.small.item-price $#{item.totalPrice.toLocaleString('en-US')}
 
-            .summary-details.py-2
-              .d-flex.justify-content-between.align-items-center.mb-2
-                span.text-muted.small Subtotal
-                span.fw-bold.text-dark #{cart.subtotal.toLocaleString('vi-VN')}đ
+            //- Chi tiết tính tiền (USD)
+            .summary-breakdown.pt-3
+              .d-flex.justify-content-between.align-items-center.mb-2.small
+                span.text-muted Subtotal
+                span.fw-semibold $#{cart.subtotal.toLocaleString('en-US')}
 
-              .d-flex.justify-content-between.align-items-center.mb-2
-                span.text-muted.small Voucher Discount
-                span.fw-bold.text-success
+              .d-flex.justify-content-between.align-items-center.mb-2.small
+                span.text-muted Voucher Discount
+                span.fw-semibold.text-success
                   if discountAmount > 0
-                    | -#{discountAmount.toLocaleString('vi-VN')}đ
+                    | -$#{discountAmount.toLocaleString('en-US')}
                   else
-                    | 0đ
+                    | $0
 
               if voucherCode
-                .alert.alert-success.d-flex.align-items-center.py-2.px-3.rounded-3.mb-2
+                .voucher-applied-tag.mt-2.mb-2
                   i.fa-solid.fa-ticket.me-2
-                  span.small Voucher Applied: 
-                    strong.ms-1= voucherCode
+                  span Code applied: 
+                    strong= voucherCode
 
-              hr.my-2.text-muted.opacity-25
+            //- Tổng thanh toán cuối cùng (USD)
+            .summary-total-row.mt-3.pt-3
+              div
+                span.fw-bold.d-block Total Due
+                span.text-muted.extra-small Taxes & fees included
+              .text-end
+                span.summary-total-amount $#{finalTotal.toLocaleString('en-US')}
 
-              .d-flex.justify-content-between.align-items-center.my-3
-                span.fw-bold.fs-6.text-dark Total Amount
-                .text-end
-                  .fw-bold.fs-3.text-danger #{finalTotal.toLocaleString('vi-VN')}đ
-                  .text-muted.extra-small (VAT included)
+            button.btn.btn-primary.btn-lg.w-100.rounded-pill.fw-semibold.mt-4#btnSubmitOrder(type="submit")
+              | Confirm & Place Booking
+              i.fa-solid.fa-arrow-right.ms-2
 
-            button.btn.btn-gradient-primary.w-100.py-3.fw-bold.rounded-3.shadow-sm.fs-6#btnSubmitOrder(type="submit")
-              i.fa-solid.fa-check-circle.me-2
-              | Confirm & Pay
+            .text-center.mt-3
+              span.text-muted.extra-small
+                i.fa-solid.fa-lock.me-1
+                | Free cancellation up to 48 hours before departure
 
 block script
   script(src="/client/js/checkout.js")

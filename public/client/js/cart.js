@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Hàm Định Dạng Số Tiền Viêt Nam
+  // Hàm định dạng số tiền sang đơn vị Đô la Mỹ ($1,200)
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('vi-VN').format(amount) + 'đ'
+    return '$' + new Intl.NumberFormat('en-US').format(amount || 0)
   }
 
   const updateSummaryPrices = (totalPrice, totalQuantity) => {

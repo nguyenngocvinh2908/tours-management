@@ -1,3 +1,4 @@
+// addToCart.js
 document.addEventListener('DOMContentLoaded', () => {
   const formAddToCart = document.querySelector('#form-add-to-cart')
   if(formAddToCart) {

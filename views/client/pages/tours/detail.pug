@@ -1,111 +1,221 @@
 extends ../../layouts/default.pug
-include ../../mixins/moment.pug
+include ../../mixins/tour-card.pug
 
 block head
   link(rel="stylesheet" href="/client/css/tour-detail.css")
 
 block main
-  .container.my-5
-    .row.g-4
-      // CỘT TRÁI: Gallery Ảnh & Tabs Thông Tin
-      .col-12.col-lg-8
-        // IMAGE GALLERY (Nằm ngay trên cùng cột trái)
-        if tour.images && tour.images.length > 0
-          .tour-gallery.mb-4
-            .main-image-wrap.shadow-sm.mb-3
-              img#zoomImage.w-100(
-                src=tour.images[0] 
-                alt=tour.title 
-                style="height: 440px; object-fit: cover;"
-              )
-            if tour.images.length > 1
-              .thumb-images.d-flex.gap-3.overflow-auto.pb-2
-                each img, index in tour.images
-                  img.thumb-item.cursor-pointer(
-                    src=img 
-                    class=(index === 0 ? 'active' : '')
-                    alt=`${tour.title} ${index + 1}`
-                    style="width: 100px; height: 68px; object-fit: cover;"
-                    onclick="document.getElementById('zoomImage').src = this.src; document.querySelectorAll('.thumb-item').forEach(el => el.classList.remove('active')); this.classList.add('active');"
+  //- BREADCRUMB HEADER
+  section.detail-header
+    .container
+      nav(aria-label="breadcrumb")
+        ol.breadcrumb.small.mb-0
+          li.breadcrumb-item
+            a.text-decoration-none(href="/") Home
+          li.breadcrumb-item
+            a.text-decoration-none(href="/tours") All Tours
+          li.breadcrumb-item.active(aria-current="page")= tour.title
+
+  //- MAIN DETAIL CONTENT
+  section.detail-section.py-4.py-lg-5
+    .container
+      .row.g-4.g-lg-5
+        //- LEFT COLUMN: GALLERY + OVERVIEW + ITINERARY
+        .col-lg-8
+          //- 1. IMAGE GALLERY
+          .detail-gallery.mb-4
+            .detail-main-img-wrap
+              img#mainTourImage(src=tour.thumbnail alt=tour.title)
+              if tour.discount > 0
+                span.shared-badge-discount -#{tour.discount}% OFF
+              if tour.code
+                span.shared-badge-code
+                  i.fa-solid.fa-hashtag.me-1
+                  | #{tour.code}
+
+            if tour.images && tour.images.length > 1
+              .detail-thumbs.mt-3
+                each imgUrl, idx in tour.images
+                  button.detail-thumb-btn(
+                    type="button"
+                    class=(idx === 0 ? 'active' : '')
+                    data-src=imgUrl
                   )
+                    img(src=imgUrl alt=`${tour.title} - ${idx + 1}` loading="lazy")
 
-        // CONTENT TABS
-        .glass-card.p-4.mb-4
-          ul.nav.nav-pills.custom-tabs.gap-2.mb-4#tourTab(role="tablist")
-            li.nav-item
-              button.nav-link.active#info-tab(data-bs-toggle="tab" data-bs-target="#info-pane")
-                i.fa-solid.fa-circle-info.me-2
-                | Information Details
-            li.nav-item
-              button.nav-link#schedule-tab(data-bs-toggle="tab" data-bs-target="#schedule-pane")
-                i.fa-solid.fa-route.me-2
-                | Tour Schedule
-
-          .tab-content#tourTabContent
-            .tab-pane.fade.show.active#info-pane
-              if tour.information
-                .lh-lg!= tour.information
+          //- 2. TITLE & QUICK HIGHLIGHTS BAR
+          .detail-card.mb-4
+            .d-flex.flex-wrap.align-items-center.gap-2.mb-2
+              if tour.code
+                span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-1.fw-semibold
+                  | Code: #{tour.code}
+              if tour.stock > 0
+                span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1.fw-semibold
+                  i.fa-solid.fa-circle-check.me-1
+                  | #{tour.stock} Spots Available
               else
-                p.text-muted.italic Tour information is being updated...
+                span.badge.bg-danger-subtle.text-danger.rounded-pill.px-3.py-1.fw-semibold
+                  | Sold Out
 
-            .tab-pane.fade#schedule-pane
-              if tour.schedule
-                .lh-lg!= tour.schedule
-              else
-                p.text-muted.italic Tour schedule is being updated...
+            h1.detail-title.mb-3= tour.title
 
-      // CỘT PHẢI: Sticky Booking Card (Đặt title tour ở đây)
-      .col-12.col-lg-4
-        .booking-card.shadow-lg.p-4.sticky-top(style="top: 100px; z-index: 10;")
-          // TOUR TITLE (Đưa sang đỉnh cột bên phải)
-          h3.fw-bold.text-dark.mb-3.lh-base= tour.title
+            .detail-highlights.row.g-3.pt-3
+              .col-sm-4
+                .highlight-item
+                  .highlight-icon
+                    i.fa-regular.fa-calendar-check
+                  div
+                    .highlight-label Departure Date
+                    .highlight-value #{tour.timeStartFormatted || 'Weekly Departures'}
 
-          // GIÁ TOUR
-          .price-box.mb-3.p-3.bg-white.rounded-3.border
-            if tour.discount > 0
-              .d-flex.align-items-center.gap-2.mb-1
-                span.text-muted.text-decoration-line-through.small #{tour.price.toLocaleString('vi-VN')}đ
-                span.badge.bg-danger -#{tour.discount}%
-              .h2.fw-bold.text-danger.mb-0 #{tour.price_special.toLocaleString('vi-VN')}đ
-                span.fs-6.text-muted.fw-normal  / guest
-            else
-              .h2.fw-bold.text-primary.mb-0 #{tour.price.toLocaleString('vi-VN')}đ
-                span.fs-6.text-muted.fw-normal  / guest
+              .col-sm-4
+                .highlight-item
+                  .highlight-icon
+                    i.fa-solid.fa-user-group
+                  div
+                    .highlight-label Remaining Seats
+                    .highlight-value #{tour.stock} Guests
 
-          // BỘ THÔNG TIN BADGES
-          .tour-meta-info.d-flex.flex-column.gap-2.mb-4.p-3.bg-light.rounded-3
-            .badge-soft.w-100
-              i.fa-solid.fa-barcode.me-2.text-primary
-              | Code: 
-              strong.text-dark.ms-1 #{tour.code}
-            .badge-soft.w-100
-              i.fa-regular.fa-calendar-check.me-2.text-primary
-              | Departure: 
-              strong.text-dark.ms-1
-                +formatDateTime(tour.timeStart)
-            .badge-soft.w-100
-              i.fa-solid.fa-user-group.me-2.text-primary
-              | Available: 
-              strong.text-dark.ms-1 #{tour.stock} seats
+              .col-sm-4
+                .highlight-item
+                  .highlight-icon
+                    i.fa-solid.fa-shield-halved
+                  div
+                    .highlight-label Confirmation
+                    .highlight-value Instant E-Ticket
 
-          // FORM ĐẶT TOUR
-          form(id="form-add-to-cart" action="/cart/add" method="POST")
-            input(type="hidden" name="tourId" value=tour.id)
-            
-            .mb-4
-              label.form-label.fw-bold.text-secondary Number of Guests:
-              .input-group
-                input.form-control.form-control-lg.text-center.fw-bold(
-                  type="number" 
-                  name="quantity" 
-                  value="1" 
-                  min="1" 
-                  max=tour.stock
+          //- 3. NAVIGATION TABS: OVERVIEW & SCHEDULE
+          .detail-card
+            ul.nav.nav-pills.detail-tabs.mb-4(id="tourDetailTab" role="tablist")
+              li.nav-item(role="presentation")
+                button.nav-link.active(
+                  id="overview-tab"
+                  data-bs-toggle="pill"
+                  data-bs-target="#overview-pane"
+                  type="button"
+                  role="tab"
                 )
+                  i.fa-solid.fa-circle-info.me-2
+                  | Tour Overview
 
-            button.btn.btn-gradient-primary.w-100.fw-bold.fs-5(type="submit")
-              i.fa-solid.fa-cart-plus.me-2
-              | Add to Cart
-  
+              li.nav-item(role="presentation")
+                button.nav-link(
+                  id="schedule-tab"
+                  data-bs-toggle="pill"
+                  data-bs-target="#schedule-pane"
+                  type="button"
+                  role="tab"
+                )
+                  i.fa-solid.fa-route.me-2
+                  | Detailed Itinerary
+
+            .tab-content(id="tourDetailTabContent")
+              //- TAB 1: INFORMATION
+              .tab-pane.fade.show.active(id="overview-pane" role="tabpanel")
+                if tour.information
+                  .detail-rich-content!= tour.information
+                else
+                  p.text-muted.mb-0 No overview description available for this tour yet.
+
+              //- TAB 2: SCHEDULE
+              .tab-pane.fade(id="schedule-pane" role="tabpanel")
+                if tour.schedule
+                  .detail-rich-content!= tour.schedule
+                else
+                  p.text-muted.mb-0 Detailed day-by-day itinerary will be updated soon.
+
+        //- RIGHT COLUMN: STICKY BOOKING WIDGET
+        .col-lg-4
+          .booking-card
+            .booking-price-header.pb-3.mb-3
+              span.text-muted.small.d-block.mb-1 Price per person
+              .d-flex.align-items-baseline.gap-2.flex-wrap
+                span.booking-price-current $#{tour.priceNew.toLocaleString('en-US')}
+                if tour.discount > 0
+                  span.booking-price-old $#{tour.price.toLocaleString('en-US')}
+                  span.badge.bg-danger-subtle.text-danger.rounded-pill Save #{tour.discount}%
+
+            .booking-meta-list.mb-4
+              .booking-meta-row
+                span.text-muted
+                  i.fa-regular.fa-calendar.me-2.text-primary
+                  | Departure
+                strong #{tour.timeStartFormatted || 'Weekly'}
+
+              .booking-meta-row
+                span.text-muted
+                  i.fa-solid.fa-users.me-2.text-primary
+                  | Availability
+                strong #{tour.stock > 0 ? `${tour.stock} spots left` : 'Full'}
+
+            if tour.stock > 0
+              form#form-add-to-cart(
+                data-unit-price=tour.priceNew
+                data-max-stock=tour.stock
+              )
+                input(type="hidden" name="tourId" value=tour.id)
+
+                .mb-3
+                  label.form-label.small.fw-semibold(for="tourQuantity") Number of Travelers
+                  .quantity-stepper
+                    button#btnDecreaseQty.btn-qty(type="button" aria-label="Decrease quantity")
+                      i.fa-solid.fa-minus
+                    input#tourQuantity.qty-input(
+                      type="number"
+                      name="quantity"
+                      value="1"
+                      min="1"
+                      max=tour.stock
+                      readonly
+                    )
+                    button#btnIncreaseQty.btn-qty(type="button" aria-label="Increase quantity")
+                      i.fa-solid.fa-plus
+
+                .booking-total-box.d-flex.align-items-center.justify-content-between.mb-4
+                  span.fw-semibold Total Amount
+                  span#bookingTotalPrice.booking-total-price $#{tour.priceNew.toLocaleString('en-US')}
+
+                .d-grid.gap-2
+                  button.btn.btn-primary.btn-lg.rounded-pill.fw-semibold(type="submit")
+                    i.fa-solid.fa-cart-plus.me-2
+                    | Add to Cart
+                  a.btn.btn-outline-secondary.rounded-pill.fw-semibold(href="/cart")
+                    i.fa-solid.fa-bag-shopping.me-2
+                    | View Cart
+            else
+              .alert.alert-warning.small.mb-3
+                i.fa-solid.fa-circle-exclamation.me-2
+                | This departure is currently fully booked.
+              a.btn.btn-primary.w-100.rounded-pill.fw-semibold(href="/tours")
+                | Browse Other Tours
+
+            .booking-guarantees.mt-4.pt-3
+              .guarantee-item
+                i.fa-solid.fa-check.text-success
+                span Free cancellation up to 48h before departure
+              .guarantee-item
+                i.fa-solid.fa-check.text-success
+                span Instant booking confirmation
+              .guarantee-item
+                i.fa-solid.fa-check.text-success
+                span 24/7 dedicated customer support
+
+      //- RELATED TOURS SECTION
+      if relatedTours && relatedTours.length > 0
+        .related-tours-wrap.mt-5.pt-5
+          .d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
+            div
+              span.section-eyebrow Keep Exploring
+              h3.section-title.mb-0 You Might Also Like
+            a.btn-link-arrow(href="/tours")
+              span View All Tours
+              i.fa-solid.fa-arrow-right.ms-2
+
+          .row.g-4
+            each item in relatedTours
+              .col-sm-6.col-lg-3
+                +tourCard(item)
+
 block script
+  script(src="/client/js/tour-detail.js")
   script(src="/client/js/addToCart.js")

@@ -1,71 +1,160 @@
 extends ../../layouts/default.pug
+include ../../mixins/tour-card.pug
+
+block head
+  link(rel="stylesheet" href="/client/css/tours.css")
 
 block main
-  .page-header-banner
-    .container.text-center
-      h1= titlePage
-      p Discover amazing journeys in your favorite categories.
+  //- PAGE HEADER
+  section.tours-page-header
+    .container
+      nav(aria-label="breadcrumb")
+        ol.breadcrumb.small.mb-2
+          li.breadcrumb-item
+            a.text-decoration-none(href="/") Home
+          li.breadcrumb-item.active(aria-current="page") All Tours
+      .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
+        div
+          h1.fw-bold.mb-1 Explore All Tours
+          p.text-muted.small.mb-0 Discover curated itineraries tailored for your next getaway
+        span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-2.fw-semibold
+          | #{totalTours} Tours Available
 
-  .container.mb-5
-    if (tours && tours.length > 0)
-      .row.row-cols-1.row-cols-md-2.row-cols-xl-3.g-4
-        each item in tours
-          .col
-            .tour-card
-              .tour-card-img-wrap
-                // Dùng trực tiếp item.image đã xử lý từ Controller
-                img(
-                  src=(item.image ? item.image : 'https://picsum.photos/400/250') 
-                  alt=item.title
-                )
-                if item.discount > 0
-                  span.tour-badge-discount -#{item.discount}%
-                if item.time
-                  span.tour-badge-duration
-                    i.fa-solid.fa-clock.me-1
-                    | #{item.time}
+  //- MAIN CONTENT: SIDEBAR FILTER + TOUR GRID
+  section.tours-section.py-5
+    .container
+      .row.g-4
+        //- LEFT SIDEBAR: FILTER FORM
+        .col-lg-3
+          .filter-card
+            .d-flex.align-items-center.justify-content-between.mb-3
+              h6.fw-bold.mb-0
+                i.fa-solid.fa-sliders.me-2.text-primary
+                | Filter Tours
+              if filter.keyword || filter.discountOnly || filter.priceRange
+                a.small.text-danger.text-decoration-none.fw-semibold(href="/tours") Reset
 
-              .tour-card-body
-                .tour-location
-                  i.fa-solid.fa-location-dot
-                  | Việt Nam
-                h3.tour-title= item.title
-                
-                .tour-card-footer
-                  div
-                    if item.discount > 0
-                      .tour-price-old #{item.price.toLocaleString('vi-VN')}đ
-                      .tour-price-current #{item.price_special.toLocaleString('vi-VN')}đ
-                    else
-                      .tour-price-current #{item.price.toLocaleString('vi-VN')}đ
-                      
-                  a.btn.btn-outline-custom.btn-sm(href=`/tours/detail/${item.slug}`) See Details
-      // Pavigaton
-      if (pagination && pagination.totalPages > 1)
-        nav.mt-5(aria-label="Page navigation")
-          ul.pagination.justify-content-center.gap-2
-            // Button Page Previous
-            li(class=`page-item ${pagination.currentPage <= 1 ? 'disabled' : ''}`)
-              if pagination.market
-                a.page-link(href=`${pagination.baseUrl}&page=${pagination.currentPage - 1}`) Previous
-              else
-                a.page-link(href=`${pagination.baseUrl}?page=${pagination.currentPage - 1}`) Previous
+            form#tourFilterForm(action="/tours" method="GET")
+              //- Giữ lại trạng thái sort hiện tại khi lọc
+              input(type="hidden" name="sort" value=filter.sort)
 
-            // The List of Page Numbers
-            - for (var i = 1; i <= pagination.totalPages; i++)
-              li(class=`page-item ${pagination.currentPage === i ? 'active' : ''}`)
-                if pagination.market
-                  a.page-link(href=`${pagination.baseUrl}&page=${i}`)= i
-                else
-                  a.page-link(href=`${pagination.baseUrl}?page=${i}`)= i
+              //- 1. Keyword Search
+              .mb-4
+                label.form-label.small.fw-semibold(for="filterKeyword") Search
+                .input-group
+                  span.input-group-text.filter-input-icon
+                    i.fa-solid.fa-magnifying-glass
+                  input#filterKeyword.form-control.filter-input(
+                    type="text"
+                    name="keyword"
+                    value=filter.keyword
+                    placeholder="Tour name or code..."
+                  )
 
-            // Button Page Next
-            li(class=`page-item ${pagination.currentPage >= pagination.totalPages ? 'disabled' : ''}`)
-              if pagination.market
-                a.page-link(href=`${pagination.baseUrl}&page=${pagination.currentPage + 1}`) Next
-              else
-                a.page-link(href=`${pagination.baseUrl}?page=${pagination.currentPage + 1}`) Next
-    else
-      .text-center.py-5
-        i.fa-solid.fa-box-open.fa-3x.text-muted.mb-3
-        p.text-muted There are currently no tours in this category.
+              //- 2. Price Range (USD)
+              .mb-4
+                label.form-label.small.fw-semibold Price Range (USD)
+                .d-flex.flex-column.gap-2
+                  .form-check
+                    input#priceAll.form-check-input(
+                      type="radio"
+                      name="priceRange"
+                      value=""
+                      checked=(!filter.priceRange)
+                    )
+                    label.form-check-label.small(for="priceAll") All Prices
+
+                  .form-check
+                    input#price1.form-check-input(
+                      type="radio"
+                      name="priceRange"
+                      value="0-150"
+                      checked=(filter.priceRange === '0-150')
+                    )
+                    label.form-check-label.small(for="price1") Under $150
+
+                  .form-check
+                    input#price2.form-check-input(
+                      type="radio"
+                      name="priceRange"
+                      value="150-350"
+                      checked=(filter.priceRange === '150-350')
+                    )
+                    label.form-check-label.small(for="price2") $150 - $350
+
+                  .form-check
+                    input#price3.form-check-input(
+                      type="radio"
+                      name="priceRange"
+                      value="350-999999"
+                      checked=(filter.priceRange === '350-999999')
+                    )
+                    label.form-check-label.small(for="price3") Above $350
+
+              //- 3. Special Deals Toggle
+              .mb-4
+                .form-check.form-switch
+                  input#discountOnly.form-check-input(
+                    type="checkbox"
+                    name="discount"
+                    value="true"
+                    checked=filter.discountOnly
+                  )
+                  label.form-check-label.small.fw-semibold(for="discountOnly")
+                    i.fa-solid.fa-fire.text-danger.me-1
+                    | Hot Deals Only
+
+              button.btn.btn-primary.w-100.rounded-pill.fw-semibold(type="submit")
+                | Apply Filters
+
+        //- RIGHT CONTENT: SORT BAR + 3-COLUMN GRID
+        .col-lg-9
+          //- Toolbar
+          .tours-toolbar.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+            p.small.text-muted.mb-0
+              | Showing 
+              strong.text-body #{tours.length}
+              |  of 
+              strong.text-body #{totalTours}
+              |  tours
+
+            .d-flex.align-items-center.gap-2
+              label.small.text-muted.text-nowrap.mb-0(for="sortSelect") Sort by:
+              select#sortSelect.form-select.form-select-sm.filter-input(style="min-width: 185px;")
+                option(value="position-desc" selected=(filter.sort === 'position-desc')) Recommended
+                option(value="newest" selected=(filter.sort === 'newest')) Newest Arrivals
+                option(value="price-asc" selected=(filter.sort === 'price-asc')) Price: Low to High
+                option(value="price-desc" selected=(filter.sort === 'price-desc')) Price: High to Low
+                option(value="discount-desc" selected=(filter.sort === 'discount-desc')) Biggest Discount
+
+          //- Tours Grid
+          if tours && tours.length > 0
+            .row.g-4
+              each tour in tours
+                .col-sm-6.col-xl-4
+                  +tourCard(tour)
+
+            //- Pagination
+            if pagination.totalPages > 1
+              nav.mt-5(aria-label="Tours pagination")
+                ul.pagination.justify-content-center.gap-1
+                  li.page-item(class=(pagination.currentPage <= 1 ? 'disabled' : ''))
+                    button.page-link.rounded-3(type="button" data-page=(pagination.currentPage - 1))
+                      i.fa-solid.fa-chevron-left
+
+                  - for (let i = 1; i <= pagination.totalPages; i++)
+                    li.page-item(class=(pagination.currentPage === i ? 'active' : ''))
+                      button.page-link.rounded-3(type="button" data-page=i)= i
+
+                  li.page-item(class=(pagination.currentPage >= pagination.totalPages ? 'disabled' : ''))
+                    button.page-link.rounded-3(type="button" data-page=(pagination.currentPage + 1))
+                      i.fa-solid.fa-chevron-right
+          else
+            .empty-state-card.text-center.py-5
+              i.fa-solid.fa-map-location-dot.fs-1.text-muted.mb-3.d-block
+              h5.fw-bold.mb-2 No Matching Tours Found
+              p.text-muted.small.mb-4 Try adjusting your filters or clearing your search keyword.
+              a.btn.btn-primary.rounded-pill.px-4(href="/tours") Clear All Filters
+
+block script
+  script(src="/client/js/tours.js")
