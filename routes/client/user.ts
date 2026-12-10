@@ -1,6 +1,8 @@
 import { Router } from "express"
 import * as controller from '../../controllers/client/user'
 import * as auth from '../../middlewares/client/auth'
+import upload from '../../helpers/multer'
+import { uploadSingle } from '../../middlewares/client/uploadCloud'
 
 const router: Router = Router()
 
@@ -17,10 +19,10 @@ router.get('/logout', auth.requireAuth, controller.logout)
 // [ GET ] /user/profile - Hiển thị trang thông tin cá nhân
 router.get('/profile', auth.requireAuth, controller.profile)
 
-// // [ POST ] /user/profile - Cập nhật thông tin cá nhân
-// router.post('/profile', auth.requireAuth, controller.profilePost)
+// [ POST ] /user/profile - Cập nhật thông tin cá nhân
+router.post('/profile', auth.requireAuth, upload.single('avatar'), uploadSingle, controller.profilePost)
 
-// // [ POST ] /user/change-password - Đổi mật khẩu
-// router.post('/change-password', auth.requireAuth, controller.changePasswordPost)
+// [ POST ] /user/change-password - Đổi mật khẩu
+router.post('/change-password', auth.requireAuth, controller.changePasswordPost)
 
 export const UserRouter: Router = router
