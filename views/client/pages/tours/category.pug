@@ -1,0 +1,74 @@
+extends ../../layouts/default.pug
+//- Nhúng mixin tourCard để tái sử dụng giao diện thẻ tour đồng bộ toàn site
+include ../../mixins/tour-card.pug
+
+block head
+  //- Dùng chung file CSS của trang danh sách tour
+  link(rel="stylesheet" href="/client/css/tours.css")
+
+block main
+  //- KHỐI 1: BANNER TIÊU ĐỀ DANH MỤC & BREADCRUMB
+  section.tours-page-header
+    .container
+      //- Thanh điều hướng phân cấp (Home / Categories / Tên danh mục)
+      nav(aria-label="breadcrumb")
+        ol.breadcrumb.small.mb-2
+          li.breadcrumb-item
+            a.text-decoration-none(href="/") Home
+          li.breadcrumb-item
+            a.text-decoration-none(href="/categories") Categories
+          li.breadcrumb-item.active(aria-current="page")= category.title
+
+      .row.align-items-center.g-3
+        //- Cột trái: Tiêu đề và mô tả ngắn của danh mục
+        .col-lg-8
+          span.section-eyebrow Destination & Theme
+          h1.fw-bold.mb-2= category.title
+          if category.description
+            p.text-muted.small.mb-0= category.description
+        //- Cột phải: Badge hiển thị tổng số tour khả dụng
+        .col-lg-4.text-lg-end
+          span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-2.fw-semibold
+            i.fa-solid.fa-compass.me-1
+            | #{totalTours} #{totalTours === 1 ? 'Tour' : 'Tours'} Available
+
+  //- KHỐI 2: THANH SẮP XẾP & LƯỚI HIỂN THỊ TOUR
+  section.tours-section.py-4.py-lg-5
+    .container
+      //- Thanh công cụ đếm số lượng và form chọn kiểu sắp xếp
+      .tours-toolbar.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+        .text-muted.small
+          | Showing
+          strong.mx-1.text-body #{totalTours}
+          | #{totalTours === 1 ? 'tour' : 'tours'} in
+          strong.ms-1.text-body= category.title
+
+        //- Form gửi GET lên chính URL danh mục hiện tại khi đổi tùy chọn sắp xếp
+        form.d-flex.align-items-center.gap-2(action=`/tours/${category.slug}` method="GET")
+          label.small.text-muted.text-nowrap.mb-0(for="sortCategoryTours") Sort by:
+          select#sortCategoryTours.form-select.form-select-sm.filter-input(
+            name="sort"
+            onchange="this.form.submit()"
+            style="min-width: 185px;"
+          )
+            option(value="position-desc" selected=(sort === 'position-desc')) Featured
+            option(value="newest" selected=(sort === 'newest')) Newest Arrivals
+            option(value="price-asc" selected=(sort === 'price-asc')) Price: Low to High
+            option(value="price-desc" selected=(sort === 'price-desc')) Price: High to Low
+            option(value="discount-desc" selected=(sort === 'discount-desc')) Biggest Discount
+
+      //- Hiển thị lưới 4 cột nếu danh mục có tour, ngược lại hiện thông báo trống
+      if tours && tours.length > 0
+        .row.g-4
+          each tour in tours
+            .col-sm-6.col-md-4.col-lg-3
+              +tourCard(tour)
+      else
+        .empty-state-card.text-center.py-5
+          i.fa-regular.fa-map.fs-1.text-muted.mb-3.d-block
+          h5.fw-bold.mb-2 No Tours in This Category Yet
+          p.text-muted.small.mb-4
+            | We are currently preparing new itineraries for #{category.title}. Explore other available tours in the meantime!
+          .d-flex.justify-content-center.gap-2
+            a.btn.btn-primary.rounded-pill.px-4(href="/tours") Browse All Tours
+            a.btn.btn-outline-secondary.rounded-pill.px-4(href="/categories") Other Categories

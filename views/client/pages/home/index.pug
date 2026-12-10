@@ -1,0 +1,149 @@
+extends ../../layouts/default.pug
+include ../../mixins/tour-card.pug
+
+block head
+  link(rel="stylesheet" href="/client/css/home.css")
+
+block main
+  //- 1. HERO BANNER (Clean Editorial Style - No Search Form)
+  section.home-hero
+    .home-hero-bg
+    .home-hero-overlay
+    .container.position-relative.z-2
+      .row.align-items-center
+        .col-lg-7
+          .hero-pill.mb-3
+            i.fa-solid.fa-compass.me-2
+            span Curated Travel Experiences
+          h1.hero-heading.mb-3
+            | Discover Places That Stay With You Forever
+          p.hero-desc.mb-4
+            | Explore handpicked itineraries, transparent pricing, and seamless booking designed for modern travelers.
+          .d-flex.flex-wrap.gap-3
+            a.btn.btn-primary.btn-lg.rounded-pill.px-4.fw-semibold(href="/tours")
+              | Explore All Tours
+              i.fa-solid.fa-arrow-right.ms-2
+            a.btn.btn-outline-light.btn-lg.rounded-pill.px-4.fw-semibold(href="#hot-deals")
+              | View Hot Deals
+
+          //- Trust Metrics Bar
+          .hero-stats.mt-5.pt-4
+            .hero-stat-item
+              .hero-stat-value 50+
+              .hero-stat-label Destinations
+            .hero-stat-divider
+            .hero-stat-item
+              .hero-stat-value 12K+
+              .hero-stat-label Happy Travelers
+            .hero-stat-divider
+            .hero-stat-item
+              .hero-stat-value 4.9/5
+              .hero-stat-label Average Rating
+
+  //- 2. CATEGORIES SECTION (Synced with Category List Theme)
+  if categories && categories.length > 0
+    section.home-section
+      .container
+        .section-header.d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
+          div
+            span.section-eyebrow Browse By Theme
+            h2.section-title.mb-0 Popular Categories
+          a.btn-link-arrow(href="/categories")
+            span All Categories
+            i.fa-solid.fa-arrow-right.ms-2
+
+        .row.g-4
+          each cat in categories
+            .col-6.col-md-4.col-lg-2
+              a.shared-category-card(href=`/tours/${cat.slug}`)
+                .shared-category-thumb
+                  img(
+                    src=(cat.image || '/images/default-category.jpg')
+                    alt=cat.title
+                    loading="lazy"
+                  )
+                .shared-category-info
+                  h6.shared-category-title(title=cat.title)= cat.title
+                  if cat.description
+                    p.shared-category-desc= cat.description
+
+  //- 3. HOT DEALS SECTION
+  if hotDeals && hotDeals.length > 0
+    section#hot-deals.home-section.home-section-alt
+      .container
+        .section-header.d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
+          div
+            span.section-eyebrow.text-danger
+              i.fa-solid.fa-fire.me-1
+              | Limited-Time Offers
+            h2.section-title.mb-0 Hot Deals & Discounts
+          a.btn-link-arrow(href="/tours?discount=true")
+            span View All Deals
+            i.fa-solid.fa-arrow-right.ms-2
+
+        .row.g-4
+          each tour in hotDeals
+            .col-sm-6.col-lg-3
+              +tourCard(tour)
+
+  //- 4. FEATURED TOURS SECTION
+  section.home-section
+    .container
+      .section-header.d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
+        div
+          span.section-eyebrow Handpicked Journeys
+          h2.section-title.mb-0 Featured Tours
+        a.btn-link-arrow(href="/tours")
+          span Explore All Tours
+          i.fa-solid.fa-arrow-right.ms-2
+
+      if featuredTours && featuredTours.length > 0
+        .row.g-4
+          each tour in featuredTours
+            .col-sm-6.col-lg-3
+              +tourCard(tour)
+      else
+        .empty-state-card.text-center.py-5
+          i.fa-regular.fa-compass.fs-1.mb-3.d-block.text-muted
+          h5.fw-semibold.mb-1 No Tours Available Yet
+          p.text-muted.small.mb-0 Please check back later for newly added itineraries.
+
+  //- 5. WHY CHOOSE US (Value Proposition)
+  section.home-section.home-section-alt
+    .container
+      .text-center.mb-5
+        span.section-eyebrow Our Commitment
+        h2.section-title.mb-2 Why Travel With Us
+        p.text-muted.mx-auto(style="max-width: 560px;")
+          | Everything you need for a worry-free journey, from transparent pricing to dedicated on-trip assistance.
+
+      .row.g-4
+        .col-md-6.col-lg-3
+          .value-card.h-100
+            .value-icon
+              i.fa-solid.fa-tags
+            h5.value-title Best Price Guarantee
+            p.value-text Clear upfront pricing with zero hidden charges and exclusive seasonal discounts.
+
+        .col-md-6.col-lg-3
+          .value-card.h-100
+            .value-icon
+              i.fa-solid.fa-headset
+            h5.value-title 24/7 Travel Support
+            p.value-text Dedicated specialists ready to assist you before, during, and after your trip.
+
+        .col-md-6.col-lg-3
+          .value-card.h-100
+            .value-icon
+              i.fa-solid.fa-bolt
+            h5.value-title Instant Confirmation
+            p.value-text Reserve your seats in seconds with immediate e-ticket delivery.
+
+        .col-md-6.col-lg-3
+          .value-card.h-100
+            .value-icon
+              i.fa-solid.fa-route
+            h5.value-title Curated Itineraries
+            p.value-text Balanced schedules blending iconic landmarks with authentic local experiences.
+
+block script

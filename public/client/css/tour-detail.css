@@ -1,119 +1,284 @@
 /* ==========================================================================
-   TOUR DETAIL PAGE STYLES (WITH DARK MODE SUPPORT)
+   DETAIL HEADER & BREADCRUMB
    ========================================================================== */
-
-/* Hiệu ứng nền & Card hiện đại */
-.glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-smooth);
-}
-
-body.dark-mode .glass-card {
-  background: rgba(30, 41, 59, 0.85); /* Hiệu ứng kính mờ tối */
-  border-color: var(--border-color);
-  box-shadow: var(--shadow-md);
-}
-
-/* Badge thông tin tinh tế */
-.badge-soft {
+.detail-header {
   background-color: var(--bg-light);
-  color: var(--dark-heading);
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-weight: 500;
-  font-size: 0.85rem;
-  border: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 18px 0;
 }
 
-/* Bộ sưu tập ảnh (Gallery) */
-.main-image-wrap {
+.detail-header .breadcrumb-item a {
+  color: var(--primary-color);
+}
+
+.detail-header .breadcrumb-item.active,
+.detail-header .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--text-color);
+  opacity: 0.75;
+}
+
+.detail-section {
+  background-color: var(--bg-body, transparent);
+}
+
+/* ==========================================================================
+   IMAGE GALLERY
+   ========================================================================== */
+.detail-main-img-wrap {
   position: relative;
-  border-radius: 16px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  background-color: var(--bg-light);
   border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
-.main-image-wrap img {
-  transition: transform 0.5s ease;
+.detail-main-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.25s ease;
 }
 
-.main-image-wrap:hover img {
-  transform: scale(1.02);
+.detail-thumbs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 
-.thumb-item {
+.detail-thumb-btn {
+  flex: 0 0 92px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
   border: 2px solid transparent;
-  border-radius: 10px;
-  transition: var(--transition-fast);
-  opacity: 0.7;
+  background-color: var(--bg-card);
+  opacity: 0.65;
   cursor: pointer;
+  transition: var(--transition-fast);
 }
 
-.thumb-item:hover, 
-.thumb-item.active {
+.detail-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-thumb-btn:hover,
+.detail-thumb-btn.active {
   opacity: 1;
   border-color: var(--primary-color);
-  transform: translateY(-2px);
 }
 
-/* Custom Tabs đẹp mắt */
-.custom-tabs .nav-link {
-  border: none;
-  color: var(--muted-text);
-  font-weight: 600;
-  padding: 12px 24px;
+/* ==========================================================================
+   CARDS, HIGHLIGHTS & TABS
+   ========================================================================== */
+.detail-card,
+.booking-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-title {
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  font-weight: 800;
+  color: var(--dark-heading);
+  line-height: 1.3;
+}
+
+.detail-highlights {
+  border-top: 1px solid var(--border-color);
+}
+
+.highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.highlight-icon {
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.highlight-label {
+  font-size: 12px;
+  color: var(--text-color);
+  opacity: 0.75;
+}
+
+.highlight-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark-heading);
+}
+
+/* Sửa màu chữ nút Tab (Tour Overview / Detailed Itinerary) */
+.detail-tabs .nav-link {
+  color: var(--dark-heading) !important;
+  background-color: var(--bg-light);
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 999px;
+  padding: 8px 18px;
   transition: var(--transition-fast);
 }
 
-.custom-tabs .nav-link:hover {
-  color: var(--primary-color);
-  background-color: var(--primary-light);
+.detail-tabs .nav-link:hover {
+  color: var(--primary-color) !important;
 }
 
-.custom-tabs .nav-link.active {
-  background-color: var(--primary-color);
+.detail-tabs .nav-link.active {
+  background-color: var(--primary-color) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
 }
 
-/* Form Booking VIP */
+/* Sửa màu chữ nội dung Overview & Schedule (kể cả khi dính inline-style từ TinyMCE) */
+.detail-rich-content,
+.detail-rich-content p,
+.detail-rich-content span,
+.detail-rich-content li,
+.detail-rich-content div {
+  color: var(--text-color) !important;
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+.detail-rich-content h1,
+.detail-rich-content h2,
+.detail-rich-content h3,
+.detail-rich-content h4,
+.detail-rich-content strong {
+  color: var(--dark-heading) !important;
+}
+
+/* ==========================================================================
+   STICKY BOOKING WIDGET
+   ========================================================================== */
 .booking-card {
-  border-radius: 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 88px;
 }
 
-body.dark-mode .booking-card {
-  background: linear-gradient(145deg, #1e293b, #0f172a);
-  border-color: var(--border-color);
+.booking-price-header {
+  border-bottom: 1px solid var(--border-color);
 }
 
-.price-highlight {
-  background: linear-gradient(135deg, #ff6b35, #ffc107);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.booking-price-current {
+  font-size: 2rem;
   font-weight: 800;
+  color: var(--primary-color);
+  line-height: 1.1;
 }
 
-.btn-gradient-primary {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+.booking-price-old {
+  font-size: 15px;
+  color: var(--text-color);
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.booking-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.booking-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.booking-meta-row strong {
+  color: var(--dark-heading);
+}
+
+.quantity-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.btn-qty {
+  width: 38px;
+  height: 38px;
   border: none;
-  color: #ffffff !important;
-  border-radius: 12px;
-  padding: 14px;
-  font-weight: 600;
-  box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
-  transition: var(--transition-smooth);
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--dark-heading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
 }
 
-.btn-gradient-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 25px rgba(13, 110, 253, 0.45);
-  color: #ffffff !important;
+.btn-qty:hover {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.qty-input {
+  width: 60px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--dark-heading);
+  outline: none;
+}
+
+.booking-total-box {
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  color: var(--dark-heading);
+}
+
+.booking-total-price {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+
+.booking-guarantees {
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guarantee-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-color);
+  opacity: 0.85;
+}
+
+.related-tours-wrap {
+  border-top: 1px solid var(--border-color);
 }

@@ -1,0 +1,105 @@
+/* ==========================================================================
+   TOURS PAGE HEADER & BREADCRUMB
+   ========================================================================== */
+.tours-page-header {
+  background-color: var(--bg-light);
+  border-bottom: 1px solid var(--border-color);
+  padding: 36px 0;
+}
+
+.tours-page-header h1 {
+  color: var(--dark-heading);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.tours-page-header .breadcrumb-item a {
+  color: var(--primary-color);
+}
+
+.tours-page-header .breadcrumb-item.active,
+.tours-page-header .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--text-color);
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   MAIN LAYOUT, FILTER SIDEBAR & SORT TOOLBAR
+   ========================================================================== */
+.tours-section {
+  background-color: var(--bg-body, transparent);
+  min-height: 60vh;
+}
+
+.filter-card,
+.tours-toolbar {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-card {
+  padding: 20px;
+  position: sticky;
+  top: 88px;
+}
+
+.tours-toolbar {
+  padding: 14px 20px;
+}
+
+.filter-card h6,
+.filter-card .form-label,
+.filter-card .form-check-label {
+  color: var(--dark-heading);
+}
+
+.filter-input,
+.filter-input-icon {
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  color: var(--dark-heading);
+}
+
+.filter-input::placeholder {
+  color: var(--text-color);
+  opacity: 0.6;
+}
+
+.filter-input:focus {
+  background-color: var(--bg-card);
+  border-color: var(--primary-color);
+  color: var(--dark-heading);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* ==========================================================================
+   PAGINATION
+   ========================================================================== */
+.pagination .page-link {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--dark-heading);
+  font-weight: 600;
+  padding: 8px 14px;
+  transition: var(--transition-fast);
+}
+
+.pagination .page-link:hover {
+  background-color: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.pagination .page-item.disabled .page-link {
+  background-color: var(--bg-light);
+  border-color: var(--border-color);
+  color: var(--text-color);
+  opacity: 0.5;
+}

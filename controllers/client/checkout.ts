@@ -168,81 +168,107 @@ export const orderPost = async (req: Request, res: Response) => {
   }
 }
 
-// [ GET ] "/checkout/success/:orderCode"
+// [ GET ] "/checkout/success/:orderCode" - Hiển thị trang xác nhận / mã QR thanh toán
 export const successPage = async (req: Request, res: Response): Promise<void> => {
   try {
     const { orderCode } = req.params
-    console.log(orderCode)
+
+    // Tìm đơn hàng theo mã code
     const order: any = await Order.findOne({
       where: { code: orderCode, deleted: false }
     })
 
-    if(!order) {
-      const message = encodeURIComponent('Order not found')
+    if (!order) {
+      const message = encodeURIComponent('Order not found!')
       return res.redirect(`/checkout/error?message=${message}`)
     }
-    
-    // 2. Tính Năng Thank Toán QR
+
+    // Kiểm tra ngay nếu đơn chuyển khoản đã quá hạn thanh toán (phòng trường hợp khách F5 lại trang)
+    if (
+      order.paymentMethod === 'bank_transfer' &&
+      order.paymentStatus === 'unpaid' &&
+      order.expireAt &&
+      new Date(order.expireAt) < new Date()
+    ) {
+      // Cập nhật trạng thái đơn sang cancelled nếu chưa hủy
+      if (order.status !== 'cancelled') {
+        await order.update({ status: 'cancelled' })
+      }
+      const message = encodeURIComponent(
+        `Payment time for order #${order.code} has expired. Please place your booking again.`
+      )
+      return res.redirect(`/checkout/error?message=${message}`)
+    }
+
+    // Tạo link ảnh QR VietQR nếu khách chọn phương thức chuyển khoản ngân hàng
     let qrCodeUrl = ''
-    if(order.paymentMethod === 'bank_transfer') {
+    if (order.paymentMethod === 'bank_transfer') {
       const bankId = BANK_CONFIG.BANK_ID
       const accountNo = BANK_CONFIG.ACCOUNT_NO
       const template = BANK_CONFIG.TEMPLATE
       const amount = order.totalPrice
-      const addInfo = encodeURIComponent(order.code) // Nội dung chuyển khoản là mã đơn
+      const addInfo = encodeURIComponent(order.code) // Nội dung chuyển khoản là mã đơn hàng
       const accountName = encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)
+
       qrCodeUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-${template}.png?amount=${amount}&addInfo=${addInfo}&accountName=${accountName}`
     }
 
+    // Render giao diện trạng thái đơn hàng (thư mục checkouts số nhiều theo cấu trúc của bạn)
     res.render('client/pages/checkouts/success.pug', {
       titlePage: 'Booking Successful',
       order: order,
-      qrCodeUrl: qrCodeUrl, // Truyền URL sang Pug
+      qrCodeUrl: qrCodeUrl,
       bankInfo: BANK_CONFIG
     })
-  } catch {
+  } catch (error) {
+    console.error('Success Page Error:', error)
     res.redirect('/checkout/error')
   }
 }
 
-// [GET] "/checkout/error"
+// [ GET ] "/checkout/error" - Trang thông báo đặt tour thất bại / hết hạn thanh toán
 export const errorPage = (req: Request, res: Response): void => {
-  const errorMessage = (req.query.message as string) || 'Something went wrong during checkout process.'  
+  const errorMessage = (req.query.message as string) || 'Something went wrong during checkout process.'
   res.render('client/pages/checkouts/error.pug', {
     titlePage: 'Booking Failed',
     message: errorMessage
   })
 }
 
-// [ GET ] "/checkout/check-status/:orderCode"
+// [ GET ] "/checkout/check-status/:orderCode" - API polling kiểm tra trạng thái thanh toán mỗi 3 giây
 export const checkOrderStatus = async (req: Request, res: Response): Promise<void> => {
   try {
     const { orderCode } = req.params
-    const order: any = Order.findOne({
+
+    // QUAN TRỌNG: Bắt buộc phải có await trước Order.findOne để lấy dữ liệu thật từ MySQL
+    const order: any = await Order.findOne({
       where: { code: orderCode, deleted: false },
-      attributes: [ 'code', 'paymentStatus', 'expireAt', 'status' ]
+      attributes: ['id', 'code', 'paymentStatus', 'expireAt', 'status']
     })
 
-    if(!order) {
-      res.json({ code: 404, message: 'Order Not Found!'})
+    if (!order) {
+      res.json({ code: 404, message: 'Order Not Found!' })
       return
     }
 
+    // Kiểm tra xem thời gian hiện tại đã vượt quá expireAt chưa
     const now = new Date()
-    const isExpired = order.expireAt && new Date(order.expireAt) < now
-    // Nếu đã hết 5 phút mà vẫn chưa thanh toán -> Cập nhật trạng thái đơn thành cancelled
-    if(isExpired && order.paymentStatus === 'unpaid' && order.status !== 'cancelled') {
+    const isExpired = Boolean(order.expireAt && new Date(order.expireAt) < now)
+
+    // Nếu đã hết hạn mà vẫn chưa thanh toán -> Tự động cập nhật trạng thái đơn thành 'cancelled'
+    if (isExpired && order.paymentStatus === 'unpaid' && order.status !== 'cancelled') {
       await order.update({ status: 'cancelled' })
     }
 
+    // Trả kết quả JSON về cho payment-status.js xử lý UI hoặc chuyển hướng sang /checkout/error
     res.json({
       code: 200,
       paymentStatus: order.paymentStatus, // 'unpaid' hoặc 'paid'
       isExpired: isExpired,
       status: order.status
     })
-
-  } catch {
+  } catch (error) {
+    console.error('Check Order Status Error:', error)
     res.status(500).json({ code: 500, message: 'Server error' })
   }
 }

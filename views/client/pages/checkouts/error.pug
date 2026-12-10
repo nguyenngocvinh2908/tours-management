@@ -1,16 +1,36 @@
 extends ../../layouts/default.pug
 
-block main
-  .container.my-5.text-center
-    .card.border-0.shadow-sm.rounded-4.p-4.mx-auto(style="max-width: 550px;")
-      .card-body
-        .mb-3
-          i.fa-solid.fa-circle-xmark.text-danger(style="font-size: 4rem;")
-        h2.fw-bold.text-dark Booking Failed
-        p.text-muted.my-3= message
+//- Kế thừa file CSS của checkout để đồng bộ màu sắc, bo góc và Dark Mode
+block head
+  link(rel="stylesheet" href="/client/css/checkout.css")
 
-        .d-flex.justify-content-center.gap-3.mt-4
-          a.btn.btn-primary.rounded-3.px-4(href="/cart")
-            i.fa-solid.fa-cart-shopping.me-2
-            | Return to Cart
-          a.btn.btn-outline-secondary.rounded-3.px-4(href="/") Back to Home
+block main
+  .container.py-5
+    //- Dùng chung khung .receipt-card để đồng bộ kích thước và độ đổ bóng với trang Success
+    .receipt-card.mx-auto.text-center(style="max-width: 520px;")
+      //- Nhãn trạng thái nhỏ gọn
+      span.badge.bg-danger-subtle.text-danger.rounded-pill.px-3.py-1.mb-2
+        | Transaction Unsuccessful
+
+      //- Tiêu đề chính
+      h3.fw-bold.mb-2 Unable to Complete Booking
+
+      //- Khung hiển thị lý do lỗi chi tiết (từ query ?message=...)
+      .error-reason-box.my-4.text-start
+        .d-flex.align-items-start.gap-2
+          i.fa-solid.fa-circle-info.text-danger.mt-1
+          div
+            .small.fw-bold.text-uppercase.mb-1(style="letter-spacing: 0.5px; opacity: 0.75;") Reason
+            p.small.mb-0= message || 'Your payment session expired or an unexpected issue occurred during checkout.'
+
+      //- Gợi ý nhỏ giúp khách hàng yên tâm (không bị trừ tiền oan)
+      p.text-muted.extra-small.mb-4
+        | No charges have been applied to your account. Your selected tours are still saved or available to rebook.
+
+      //- Cụm nút điều hướng bo tròn mềm mại đồng bộ toàn site
+      .d-flex.flex-column.flex-sm-row.justify-content-center.gap-2.pt-3.receipt-footer
+        a.btn.btn-primary.rounded-pill.px-4.fw-semibold(href="/cart")
+          i.fa-solid.fa-rotate-left.me-2
+          | Try Again from Cart
+        a.btn.btn-outline-secondary.rounded-pill.px-4(href="/tours")
+          | Browse Other Tours

@@ -57,8 +57,9 @@ block main
                               .text-muted.small
                                 i.fa-solid.fa-barcode.me-1
                                 | #{item.tour.code}
+                              //- Đơn giá từng khách theo USD ($)
                               .text-primary.fw-semibold.small.mt-1
-                                | #{item.priceSpecial.toLocaleString('vi-VN')}đ / guest
+                                | $#{item.priceSpecial.toLocaleString('en-US')} / guest
 
                         // Điều chỉnh Số lượng
                         td.text-center.py-3
@@ -82,10 +83,10 @@ block main
                               data-id=item.id
                             ) +
 
-                        // Thành tiền từng mục
+                        // Thành tiền từng mục theo USD ($)
                         td.text-end.py-3.pe-3.fw-bold.text-danger.fs-6
                           span.item-total-price(data-id=item.id)
-                            | #{item.totalPrice.toLocaleString('vi-VN')}đ
+                            | $#{item.totalPrice.toLocaleString('en-US')}
 
                         // Nút Xóa
                         td.text-center.py-3
@@ -101,23 +102,26 @@ block main
           .card.border-0.shadow-sm.rounded-4.p-4.sticky-top(style="top: 90px; z-index: 10;")
             h5.fw-bold.text-dark.mb-4 Order Summary
 
+            //- Tạm tính theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-3
               span.text-muted Provisional calculation
               span.fw-bold.text-dark#cartSubtotal(data-value=cart.totalPrice)
-                | #{cart.totalPrice.toLocaleString('vi-VN')}đ
+                | $#{cart.totalPrice.toLocaleString('en-US')}
 
+            //- Số tiền giảm giá theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-3
               span.text-muted Discount
               span.fw-bold.text-success#cartDiscount(data-value=discountAmount)
-                | -#{discountAmount.toLocaleString('vi-VN')}đ
+                | -$#{discountAmount.toLocaleString('en-US')}
 
             hr.my-3.text-muted.opacity-25
 
+            //- Tổng thanh toán cuối cùng theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-4
               span.fw-bold.fs-5.text-dark Total amount
               div.text-end
                 .fw-bold.fs-4.text-danger#cartTotal(data-value=finalTotal)
-                  | #{finalTotal.toLocaleString('vi-VN')}đ
+                  | $#{finalTotal.toLocaleString('en-US')}
                 .text-muted.small (VAT included)
 
             // Form Mã Giảm Giá

@@ -1,0 +1,42 @@
+mixin tourCard(tour)
+  article.shared-tour-card.h-100.d-flex.flex-column
+    .shared-tour-thumb
+      a(href=`/tours/detail/${tour.slug}`)
+        img(
+          src=tour.thumbnail
+          alt=tour.title
+          loading="lazy"
+        )
+      if tour.discount > 0
+        span.shared-badge-discount -#{tour.discount}%
+      if tour.code
+        span.shared-badge-code #{tour.code}
+
+    .shared-tour-body.d-flex.flex-column.flex-grow-1
+      .shared-tour-meta
+        span
+          i.fa-regular.fa-calendar.me-1
+          | #{tour.timeStartFormatted || 'Weekly'}
+        span(class=(tour.stock > 0 ? '' : 'text-danger fw-semibold'))
+          i.fa-solid.fa-user-group.me-1
+          | #{tour.stock > 0 ? `${tour.stock} left` : 'Sold Out'}
+
+      h5.shared-tour-title
+        a(href=`/tours/detail/${tour.slug}` title=tour.title)= tour.title
+
+      .shared-tour-footer.mt-auto
+        .shared-tour-price-group
+          if tour.discount > 0
+            span.shared-price-old $#{tour.price.toLocaleString('en-US')}
+          span.shared-price-current $#{tour.priceNew.toLocaleString('en-US')}
+
+        if tour.stock > 0
+          a.btn.btn-primary.btn-sm.rounded-pill.px-3(
+            href=`/tours/detail/${tour.slug}`
+            title="View tour details & book"
+          )
+            | Book
+            i.fa-solid.fa-arrow-right.ms-1
+        else
+          button.btn.btn-secondary.btn-sm.rounded-pill.px-3(type="button" disabled)
+            | Full

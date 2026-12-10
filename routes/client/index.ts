@@ -5,6 +5,7 @@ import { SearchRouter } from './search'
 import { CartRouter } from './cart'
 import { CheckoutRouter } from './checkout'
 import { UserRouter } from './user'
+import { HomeRouter } from './home'
 
 import { cartId } from '../../middlewares/client/cart'
 import * as auth from '../../middlewares/client/auth'
@@ -12,8 +13,10 @@ import * as auth from '../../middlewares/client/auth'
 
 const clientRoutes = (app: Express) => {
   app.use(cartId)
-  
+
   app.use(auth.infoUser)
+
+  app.use('/', HomeRouter)
 
   app.use('/user', UserRouter)
 
