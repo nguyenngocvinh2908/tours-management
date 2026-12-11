@@ -107,9 +107,10 @@ export const orderPost = async (req: Request, res: Response) => {
       // 3. Tạo Đơn Hàng
       const order: any = await Order.create({
         code: orderCode,
-        fullName: fullName,
-        phone,
-        email,
+        userId: res.locals.user ? res.locals.user.id : null, // Gắn với ID tài khoản đang đăng nhập
+        fullName: fullName, // Khách nhập tự do họ tên người đi tour
+        phone,              // Khách nhập tự do số điện thoại liên hệ
+        email,              // Khách nhập tự do email nhận vé
         address,
         note,
         paymentMethod: paymentMethod || 'cash',
