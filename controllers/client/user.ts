@@ -2,6 +2,12 @@ import { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
 import User from '../../models/user'
 import * as generate from '../../helpers/generate'
+import { Op } from 'sequelize'
+import sequelize from '../../config/database'
+import Order from '../../models/order'
+import OrderItem from '../../models/order-item'
+import Tour from '../../models/tour'
+import { getFirstImage } from '../../helpers/handleImageTour'
 
 // [ GET ] /user/register
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -255,5 +261,179 @@ export const changePasswordPost = async (req: Request, res: Response) => {
       status: 'error',
       message: 'Password change failed please try again!'
     })
+  }
+}
+
+// [ GET ] /user/orders - Danh sách đơn hàng có Lọc trạng thái + Tìm kiếm mã đơn + Phân trang (5 đơn/trang)
+export const orders = async (req: Request, res: Response) => {
+  // Lấy tham số lọc từ URL ngay đầu hàm
+  const statusFilter = ((req.query.status as string) || 'all').trim()
+  const keyword = ((req.query.keyword as string) || '').trim()
+  const limitItems = 1 // Số lượng đơn hàng hiển thị trên mỗi trang
+  const rawPage = parseInt((req.query.page as string) || '1', 10)
+  const currentPage = isNaN(rawPage) || rawPage < 1 ? 1 : rawPage
+
+  try {
+    const currentUser = res.locals.user
+
+    // 1. Điều kiện lọc cơ bản theo userId của tài khoản đang đăng nhập
+    const whereCondition: any = {
+      deleted: false,
+      userId: currentUser.id
+    }
+
+    // 2. Lọc theo trạng thái từ thanh tabs (?status=initial | confirmed | cancelled)
+    if (statusFilter !== 'all') {
+      whereCondition.status = statusFilter
+    }
+
+    // 3. Tìm kiếm theo mã đơn hàng (hỗ trợ nhập có hoặc không có dấu # phía trước)
+    if (keyword) {
+      const cleanKeyword = keyword.replace(/^#/, '')
+      whereCondition.code = {
+        [Op.like]: `%${cleanKeyword}%`
+      }
+    }
+
+    // 4. Đếm tổng số đơn thỏa điều kiện trước để tính tổng số trang & offset chuẩn xác
+    const totalOrders = await Order.count({
+      where: whereCondition
+    })
+
+    const totalPages = Math.max(1, Math.ceil(totalOrders / limitItems))
+    const safePage = currentPage > totalPages ? totalPages : currentPage
+    const offset = (safePage - 1) * limitItems
+
+    // 5. Truy vấn danh sách đơn hàng theo trang kèm chi tiết OrderItem và Tour
+    const ordersRaw: any[] = await Order.findAll({
+      where: whereCondition,
+      include: [
+        {
+          model: OrderItem,
+          as: 'items', // Khớp alias trong models/order.ts
+          include: [
+            {
+              model: Tour,
+              as: 'tour', // Khớp alias trong models/order-item.ts
+              attributes: ['id', 'title', 'slug', 'code', 'images']
+            }
+          ]
+        }
+      ],
+      order: [['createdAt', 'DESC']],
+      limit: limitItems,
+      offset: offset
+    })
+
+    // 6. Chuẩn hóa ảnh đại diện và ngày đặt tour
+    const formattedOrders = ordersRaw.map((orderInstance: any) => {
+      const order = orderInstance.toJSON()
+
+      if (order.items && Array.isArray(order.items)) {
+        order.items = order.items.map((item: any) => {
+          if (item.tour) {
+            item.tour.thumbnail = getFirstImage(item.tour.images)
+          }
+          return item
+        })
+      }
+
+      const createdDateFormatted = order.createdAt
+        ? new Date(order.createdAt).toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : ''
+
+      return {
+        ...order,
+        createdDateFormatted
+      }
+    })
+
+    res.render('client/pages/user/orders.pug', {
+      titlePage: 'My Bookings & Orders',
+      orders: formattedOrders,
+      statusFilter,
+      keyword,
+      pagination: {
+        currentPage: safePage,
+        totalPages,
+        totalOrders,
+        limitItems
+      }
+    })
+  } catch (error) {
+    console.error('User Orders Page Error:', error)
+    res.render('client/pages/user/orders.pug', {
+      titlePage: 'My Bookings & Orders',
+      orders: [],
+      statusFilter,
+      keyword,
+      pagination: {
+        currentPage: 1,
+        totalPages: 1,
+        totalOrders: 0,
+        limitItems
+      }
+    })
+  }
+}
+
+// [ POST ] /user/orders/cancel/:orderCode - Hủy đơn hàng theo userId
+export const cancelOrder = async (req: Request, res: Response) => {
+  const transaction = await sequelize.transaction()
+  try {
+    const { orderCode } = req.params
+    const currentUser = res.locals.user
+
+    const order: any = await Order.findOne({
+      where: {
+        code: orderCode,
+        userId: currentUser.id,
+        deleted: false
+      },
+      transaction
+    })
+
+    if (!order) {
+      await transaction.rollback()
+      return res.json({ code: 404, message: 'Order not found or access denied!' })
+    }
+
+    if (order.status !== 'initial' || order.paymentStatus === 'paid') {
+      await transaction.rollback()
+      return res.json({
+        code: 400,
+        message: 'This booking can no longer be cancelled online. Please contact support.'
+      })
+    }
+
+    await order.update({ status: 'cancelled' }, { transaction })
+
+    const orderItems: any[] = await OrderItem.findAll({
+      where: { orderId: order.id },
+      transaction
+    })
+    for (const item of orderItems) {
+      await Tour.increment('stock', {
+        by: item.quantity,
+        where: { id: item.tourId },
+        transaction
+      })
+    }
+
+    await transaction.commit()
+    res.json({
+      code: 200,
+      message: `Booking #${orderCode} has been cancelled.`
+    })
+  } catch (error) {
+    await transaction.rollback()
+    console.error('Cancel Order Error:', error)
+    res.status(500).json({ code: 500, message: 'Server error while cancelling booking.' })
   }
 }

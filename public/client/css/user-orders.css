@@ -1,0 +1,412 @@
+/* ==========================================================================
+   1. HEADER BANNER & BREADCRUMB
+   ========================================================================== */
+.orders-page-header {
+  background-color: var(--bg-light, #f8fafc);
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  padding: 28px 0;
+}
+
+.orders-page-header h1 {
+  color: var(--dark-heading, #0f172a);
+  letter-spacing: -0.3px;
+}
+
+.orders-page-header .breadcrumb-item a {
+  color: var(--primary-color, #0d6efd);
+  font-weight: 500;
+}
+
+.orders-page-header .breadcrumb-item.active,
+.orders-page-header .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--text-color, #64748b);
+}
+
+/* ==========================================================================
+   2. THANH TABS LỌC TRẠNG THÁI (PILL TABS)
+   ========================================================================== */
+.order-filter-tabs {
+  padding-bottom: 4px;
+}
+
+.order-filter-tabs .filter-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  background-color: var(--bg-card, #ffffff);
+  color: var(--text-color, #475569);
+  border: 1px solid var(--border-color, #e2e8f0);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+}
+
+.order-filter-tabs .filter-tab-btn:hover {
+  border-color: var(--primary-color, #0d6efd);
+  color: var(--primary-color, #0d6efd);
+  transform: translateY(-1px);
+}
+
+.order-filter-tabs .filter-tab-btn.active,
+.order-filter-tabs .filter-tab-btn.active:hover {
+  background-color: var(--primary-color, #0d6efd) !important;
+  border-color: var(--primary-color, #0d6efd) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.28);
+}
+
+/* ==========================================================================
+   3. THẺ ĐƠN HÀNG (ORDER CARD - PHÂN TÁCH 3 PHẦN RÕ RÀNG)
+   ========================================================================== */
+.order-history-card {
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.order-history-card:hover {
+  border-color: rgba(13, 110, 253, 0.35);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+}
+
+/* --- 3.1. Phần đầu thẻ: Mã đơn, Ngày đặt, Phương thức & Badges --- */
+.order-card-header {
+  background-color: var(--bg-light, #f8fafc);
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  padding: 16px 24px;
+  color: var(--dark-heading, #0f172a);
+}
+
+.order-card-header .vr {
+  height: 28px;
+  align-self: center;
+  opacity: 0.15;
+}
+
+/* --- 3.2. Phần thân thẻ: Danh sách từng Tour trong đơn --- */
+.order-card-body {
+  padding: 8px 24px;
+  background-color: var(--bg-card, #ffffff);
+}
+
+.order-tour-row {
+  padding: 16px 0;
+  border-bottom: 1px dashed var(--border-color, #e2e8f0);
+}
+
+.order-tour-row:last-child {
+  border-bottom: none;
+}
+
+.order-tour-row img {
+  width: 88px !important;
+  height: 64px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-color, #e2e8f0);
+  object-fit: cover;
+}
+
+.tour-link {
+  color: var(--dark-heading, #0f172a);
+  font-size: 15.5px;
+  transition: color 0.15s ease;
+}
+
+.tour-link:hover {
+  color: var(--primary-color, #0d6efd);
+}
+
+.item-subtotal {
+  color: var(--dark-heading, #0f172a);
+  font-size: 15.5px;
+}
+
+/* --- 3.3. Phần chân thẻ: Thông tin liên hệ, Tổng tiền USD & Nút hành động --- */
+.order-card-footer {
+  background-color: var(--bg-light, #f8fafc);
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  padding: 16px 24px;
+}
+
+.order-card-footer .btn-cancel-order {
+  font-weight: 600;
+  padding: 6px 16px;
+  transition: all 0.2s ease;
+}
+
+.order-card-footer .btn-cancel-order:hover {
+  background-color: #dc3545;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(220, 53, 69, 0.25);
+}
+
+/* ==========================================================================
+   4. TRẠNG THÁI TRỐNG (EMPTY STATE) & DARK MODE OVERRIDES
+   ========================================================================== */
+.empty-orders-card {
+  background-color: var(--bg-card, #ffffff);
+  border: 1px dashed var(--border-color, #cbd5e1);
+  border-radius: 16px;
+  padding: 48px 24px;
+}
+
+.empty-orders-card h5 {
+  color: var(--dark-heading, #0f172a);
+}
+
+.extra-small {
+  font-size: 12px;
+}
+
+/* Hỗ trợ tự động khi bật Dark Mode trên toàn trang */
+body.dark-mode .order-history-card,
+[data-theme="dark"] .order-history-card,
+body.dark-mode .order-card-body,
+[data-theme="dark"] .order-card-body,
+body.dark-mode .empty-orders-card,
+[data-theme="dark"] .empty-orders-card {
+  background-color: var(--bg-card, #1e293b);
+  border-color: var(--border-color, #334155);
+}
+
+body.dark-mode .order-card-header,
+[data-theme="dark"] .order-card-header,
+body.dark-mode .order-card-footer,
+[data-theme="dark"] .order-card-footer,
+body.dark-mode .orders-page-header,
+[data-theme="dark"] .orders-page-header {
+  background-color: var(--bg-light, #0f172a);
+  border-color: var(--border-color, #334155);
+}
+
+body.dark-mode .tour-link,
+[data-theme="dark"] .tour-link,
+body.dark-mode .item-subtotal,
+[data-theme="dark"] .item-subtotal,
+body.dark-mode .order-card-header,
+[data-theme="dark"] .order-card-header {
+  color: var(--dark-heading, #f8fafc);
+}
+
+/* ==========================================================================
+   5. Ô TÌM KIẾM MÃ ĐƠN & THANH PHÂN TRANG (PAGINATION)
+   ========================================================================== */
+/* ==========================================================================
+   5. THANH TÌM KIẾM MÃ ĐƠN LIỀN MẠCH (UNIFIED PILL SEARCH BAR)
+   ========================================================================== */
+.order-search-form {
+  flex: 1 1 300px;
+  max-width: 390px;
+}
+
+.order-search-box {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 4px 4px 4px 16px;
+  background-color: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hiệu ứng nổi khối khi người dùng click vào ô tìm kiếm */
+.order-search-box:focus-within {
+  border-color: var(--primary-color, #0d6efd);
+  box-shadow: 0 0 0 3.5px rgba(13, 110, 253, 0.14);
+}
+
+.order-search-box .search-icon {
+  color: var(--text-color, #64748b);
+  font-size: 13.5px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.order-search-box:focus-within .search-icon {
+  color: var(--primary-color, #0d6efd);
+}
+
+.order-search-box .search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--dark-heading, #0f172a);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.order-search-box .search-input::placeholder {
+  color: var(--text-color, #94a3b8);
+  font-weight: 400;
+}
+
+/* Nút xóa nhanh từ khóa (chỉ hiện khi đang có keyword) */
+.order-search-box .search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background-color: rgba(148, 163, 184, 0.18);
+  color: var(--text-color, #64748b);
+  font-size: 11px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.order-search-box .search-clear-btn:hover {
+  background-color: rgba(220, 53, 69, 0.15);
+  color: #dc3545;
+}
+
+/* Nút Search bo tròn nằm gọn bên trong khung */
+.order-search-box .search-submit-btn {
+  height: 34px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--primary-color, #0d6efd);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.order-search-box .search-submit-btn:hover {
+  background-color: #0b5ed7;
+}
+
+.order-search-box .search-submit-btn:active {
+  transform: scale(0.97);
+}
+
+/* Tương thích Dark Mode */
+body.dark-mode .order-search-box,
+[data-theme="dark"] .order-search-box {
+  background-color: var(--bg-card, #1e293b);
+  border-color: var(--border-color, #334155);
+}
+
+body.dark-mode .order-search-box .search-input,
+[data-theme="dark"] .order-search-box .search-input {
+  color: var(--dark-heading, #f8fafc);
+}
+
+/* ==========================================================================
+   6. THANH PHÂN TRANG HIỆN ĐẠI (PAGINATION BAR)
+   ========================================================================== */
+.orders-pagination-bar {
+  /* background-color: var(--bg-card, #ffffff); */
+  /* border: 1px solid var(--border-color, #e2e8f0); */
+  border-radius: 16px;
+  padding: 14px 22px;
+  /* box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); */
+}
+
+.pagination-summary {
+  color: var(--text-color, #64748b);
+  font-weight: 500;
+}
+
+.pagination-summary strong {
+  color: var(--dark-heading, #0f172a);
+}
+
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orders-pagination .page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px !important; /* Bo tròn dạng viên thuốc đồng bộ với Tabs & Search */
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  background-color: var(--bg-light, #f8fafc);
+  color: var(--dark-heading, #0f172a);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.orders-pagination .page-link:hover {
+  background-color: rgba(13, 110, 253, 0.08);
+  border-color: var(--primary-color, #0d6efd);
+  color: var(--primary-color, #0d6efd);
+  transform: translateY(-1px);
+}
+
+/* Nút trang đang chọn (.active) */
+.orders-pagination .page-item.active .page-link,
+.orders-pagination .page-item.active .page-link:hover {
+  background-color: var(--primary-color, #0d6efd) !important;
+  border-color: var(--primary-color, #0d6efd) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3) !important;
+  transform: none;
+}
+
+/* Nút Previous / Next */
+.orders-pagination .page-nav-btn {
+  font-size: 11.5px;
+}
+
+/* Dấu ba chấm rút gọn (...) */
+.orders-pagination .page-dots {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  min-width: 28px;
+  padding: 0 4px;
+  color: var(--text-color, #94a3b8);
+}
+
+/* Trạng thái vô hiệu hóa (Disabled) */
+.orders-pagination .page-item.disabled .page-link {
+  opacity: 0.4;
+  pointer-events: none;
+  background-color: transparent;
+}
+
+/* Tương thích tự động với Dark Mode */
+
+body.dark-mode .pagination-summary strong,
+[data-theme="dark"] .pagination-summary strong {
+  color: var(--dark-heading, #f8fafc);
+}
+
+body.dark-mode .orders-pagination .page-link,
+[data-theme="dark"] .orders-pagination .page-link {
+  background-color: var(--bg-light, #0f172a);
+  border-color: var(--border-color, #334155);
+  color: var(--dark-heading, #f8fafc);
+}
+
+body.dark-mode .orders-pagination .page-link:hover,
+[data-theme="dark"] .orders-pagination .page-link:hover {
+  background-color: rgba(59, 130, 246, 0.16);
+  border-color: var(--primary-color, #3b82f6);
+  color: #60a5fa;
+}

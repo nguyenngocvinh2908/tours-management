@@ -1,0 +1,30 @@
+/* ==========================================================================
+   USER DROPDOWN MENU ON HEADER (Tương thích Light / Dark Mode)
+   ========================================================================== */
+.user-dropdown-menu {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  min-width: 210px;
+}
+
+.user-dropdown-menu .dropdown-item {
+  color: var(--dark-heading);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: var(--transition-fast);
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.user-dropdown-menu .dropdown-divider {
+  border-top: 1px solid var(--border-color);
+  margin: 6px 0;
+}

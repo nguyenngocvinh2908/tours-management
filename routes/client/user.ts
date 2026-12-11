@@ -25,4 +25,10 @@ router.post('/profile', auth.requireAuth, upload.single('avatar'), uploadSingle,
 // [ POST ] /user/change-password - Đổi mật khẩu
 router.post('/change-password', auth.requireAuth, controller.changePasswordPost)
 
+// [ GET ] /user/orders - Bắt buộc đăng nhập qua requireAuth trước khi vào trang lịch sử đơn hàng
+router.get('/orders', auth.requireAuth, controller.orders)
+
+// [ POST ] /user/orders/cancel/:orderCode - API hủy đơn hàng (bảo vệ bằng requireAuth)
+router.post('/orders/cancel/:orderCode', auth.requireAuth, controller.cancelOrder)
+
 export const UserRouter: Router = router
