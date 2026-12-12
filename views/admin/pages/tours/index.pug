@@ -1,0 +1,127 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/tours.css")
+
+block main  - const canCreate = (userPermissions || []).includes('tours_create')
+  - const canEdit = (userPermissions || []).includes('tours_edit')
+  - const canDelete = (userPermissions || []).includes('tours_delete')
+
+  - const currentStatus = statusFilter || 'all'
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `status=${currentStatus}&limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+  - const tourColumns = [{ key: 'code', label: 'Tour Code' }, { key: 'image', label: 'Thumbnail' }, { key: 'price', label: 'Price & Discount' }, { key: 'stock', label: 'Stock Slots' }, { key: 'position', label: 'Position' }, { key: 'status', label: 'Status' }]
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Tours Management
+      p.text-muted.small.mb-0 Manage tour packages, pricing, inventory, bulk actions, and data import/export.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#importToursModal"
+        )
+          i.fa-solid.fa-file-import.me-1
+          | Import
+
+      +gridExportDropdown('btn-export-tours')
+      +gridColumnsDropdown('tours', tourColumns)
+
+      if canCreate
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(
+          href=`${prefixAdmin}/tours/create`
+          data-shortcut="create"
+        )
+          i.fa-solid.fa-plus.me-1
+          | Add Tour
+
+  +gridFilterBar(
+    `${prefixAdmin}/tours`,
+    'Search by tour title, code, or description... (Alt+F)',
+    searchKeyword,
+    currentStatus,
+    limitItems,
+    `${prefixAdmin}/tours`
+  )
+
+  +gridBulkBar('tour(s)', 'btn-bulk-action', canCreate, canEdit, canDelete)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            th(style="width: 42px;")
+              input.form-check-input(type="checkbox" name="checkall")
+            th(data-col="code") Code
+            th(data-col="image") Image
+            th Tour Title
+            th(data-col="price") Price ($)
+            th(data-col="stock") Stock
+            th(data-col="position") Pos
+            th(data-col="status") Status
+            th.text-end Actions
+        tbody
+          if tours && tours.length > 0
+            each tour in tours
+              tr(data-row-id=tour.id)
+                td
+                  input.form-check-input(type="checkbox" name="id" value=tour.id)
+                td.font-monospace.fw-semibold.text-primary(data-col="code")= tour.code
+                td(data-col="image")
+                  img.tour-table-thumb(src=(tour.thumbnail || '/images/default-tour.jpg') alt=tour.title)
+                td
+                  a.fw-bold.text-decoration-none.text-reset(href=`${prefixAdmin}/tours/detail/${tour.id}`)= tour.title
+                  .extra-small.text-muted Slug: #{tour.slug}
+                td(data-col="price")
+                  .fw-bold.text-primary $#{(tour.finalPrice || 0).toLocaleString('en-US')}
+                  if tour.discount > 0
+                    .extra-small.text-muted
+                      del $#{(tour.price || 0).toLocaleString('en-US')}
+                      span.badge.bg-danger-subtle.text-danger.ms-1 -#{tour.discount}%
+                td(data-col="stock")
+                  span.fw-semibold= tour.stock
+                  span.text-muted.extra-small  slots
+                td(data-col="position")= tour.position
+                td(data-col="status")
+                  if tour.status === 'active'
+                    span.status-pill.bg-success-subtle.text-success Active
+                  else
+                    span.status-pill.bg-danger-subtle.text-secondary Inactive
+                td.text-end
+                  .btn-group.btn-group-sm
+                    a.btn.btn-outline-info(href=`${prefixAdmin}/tours/detail/${tour.id}` title="View Details")
+                      i.fa-regular.fa-eye
+                    if canEdit
+                      a.btn.btn-outline-primary(href=`${prefixAdmin}/tours/edit/${tour.id}` title="Edit Tour")
+                        i.fa-regular.fa-pen-to-square
+                    if canCreate
+                      button.btn.btn-outline-secondary.btn-duplicate-tour(type="button" data-id=tour.id title="Duplicate Tour")
+                        i.fa-regular.fa-copy
+                    if canDelete
+                      button.btn.btn-outline-danger.btn-delete-tour(type="button" data-id=tour.id data-title=tour.title title="Delete Tour")
+                        i.fa-regular.fa-trash-can
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan="9")
+                i.fa-regular.fa-folder-open.fs-2.d-block.mb-2
+                | No tours found matching your criteria.
+
+    +gridPagination(pagination, `${prefixAdmin}/tours`, baseQuery)
+
+  if canCreate
+    +gridImportModal(
+      'importToursModal',
+      'importToursForm',
+      'Import Tours Data',
+      'title',
+      'code, price, discount, stock, status, position, images, information, schedule'
+    )
+
+block script
+  script(src="/admin/js/tours.js")

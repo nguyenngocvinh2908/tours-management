@@ -1,0 +1,61 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/users.css")
+
+block main
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Permissions Matrix
+      p.text-muted.small.mb-0 Tick checkboxes to grant module permissions for each role group, then click Save.
+
+    .d-flex.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/roles`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to Roles
+      if roles && roles.length > 0
+        button.btn.btn-primary.btn-sm.rounded-pill.px-4.fw-semibold#btnSavePermissions(type="button" data-shortcut="save")
+          i.fa-solid.fa-floppy-disk.me-1
+          | Save Permissions (Alt+S)
+
+  if roles && roles.length > 0
+    .admin-card
+      .table-responsive
+        table.table.table-hover.align-middle.mb-0#permissionsMatrixTable
+          thead
+            tr
+              th(style="min-width: 240px;") Module / Action
+              each role in roles
+                th.text-center(data-role-col=role.id style="min-width: 140px;")
+                  .fw-bold.text-primary= role.title
+                  .mt-1
+                    input.form-check-input.perm-check-all-role(
+                      type="checkbox"
+                      data-role-id=role.id
+                      title="Toggle all permissions for this role"
+                    )
+          tbody
+            each mod in permissionModules
+              tr.perm-module-header
+                td.fw-bold.text-uppercase.extra-small.text-primary(colspan=(roles.length + 1))
+                  i.fa-solid.fa-layer-group.me-2
+                  | #{mod.label}
+              each act in mod.actions
+                tr
+                  td.ps-4.small= act.label
+                  each role in roles
+                    - const isChecked = role.permissionsList.includes(act.key)
+                    td.text-center
+                      input.form-check-input.perm-checkbox(
+                        type="checkbox"
+                        data-role-id=role.id
+                        data-perm-key=act.key
+                        checked=isChecked
+                      )
+  else
+    .admin-card.p-5.text-center.text-muted
+      p.mb-3 No roles have been created yet. Create at least one role first.
+      a.btn.btn-primary.btn-sm.rounded-pill.px-4(href=`${prefixAdmin}/roles/create`) Create First Role
+
+block script
+  script(src="/admin/js/roles.js")

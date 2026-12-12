@@ -1,0 +1,174 @@
+//- 1. Dropdown Export Excel / JSON / XML
+mixin gridExportDropdown(btnClass)
+  .dropdown
+    button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3.dropdown-toggle(
+      type="button"
+      data-bs-toggle="dropdown"
+    )
+      i.fa-solid.fa-file-export.me-1
+      | Export
+    ul.dropdown-menu.dropdown-menu-end.shadow-sm
+      li
+        a.dropdown-item.small(href="#" class=btnClass data-format="xlsx")
+          i.fa-regular.fa-file-excel.text-success.me-2
+          | Export Excel (.xlsx)
+      li
+        a.dropdown-item.small(href="#" class=btnClass data-format="json")
+          i.fa-solid.fa-code.text-primary.me-2
+          | Export JSON (.json)
+      li
+        a.dropdown-item.small(href="#" class=btnClass data-format="xml")
+          i.fa-solid.fa-file-code.text-warning.me-2
+          | Export XML (.xml)
+
+//- 2. Dropdown Cấu hình Ẩn/Hiện Cột
+mixin gridColumnsDropdown(moduleKey, columns)
+  .dropdown
+    button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3.dropdown-toggle(
+      type="button"
+      data-bs-toggle="dropdown"
+      data-bs-auto-close="outside"
+    )
+      i.fa-solid.fa-table-columns.me-1
+      | Columns
+    .dropdown-menu.dropdown-menu-end.p-3.shadow-sm(style="min-width: 210px;" data-column-toggles=moduleKey)
+      .small.fw-bold.text-muted.mb-2 Toggle Table Columns
+      each col, idx in columns
+        div(class=['form-check', idx < columns.length - 1 ? 'mb-1' : ''])
+          input.form-check-input(
+            id=`col_${moduleKey}_${col.key}`
+            type="checkbox"
+            data-col=col.key
+            checked
+          )
+          label.form-check-label.small(for=`col_${moduleKey}_${col.key}`)= col.label
+
+//- 3. Thanh Tìm kiếm liền mạch + Lọc trạng thái
+mixin gridFilterBar(actionUrl, placeholder, keyword, currentStatus, limitItems, resetUrl)
+  .admin-card.mb-3
+    .p-3
+      form.row.g-2.align-items-center(action=actionUrl method="GET")
+        input(type="hidden" name="limit" value=limitItems)
+        .col-md-5
+          .admin-search-group
+            span.input-group-text
+              i.fa-solid.fa-magnifying-glass
+            input.form-control(
+              type="text"
+              name="keyword"
+              value=keyword
+              placeholder=placeholder
+              data-shortcut="search"
+            )
+            if keyword
+              a.btn-clear-search(
+                href=`${actionUrl}?status=${currentStatus}&limit=${limitItems}`
+                title="Clear search"
+              )
+                i.fa-solid.fa-xmark
+
+        .col-md-3
+          select.form-select.form-select-sm(name="status" onchange="this.form.submit()")
+            option(value="all" selected=(currentStatus === 'all')) All Statuses
+            option(value="active" selected=(currentStatus === 'active')) Active Only
+            option(value="inactive" selected=(currentStatus === 'inactive')) Inactive Only
+
+        .col-md-4.d-flex.gap-2.justify-content-md-end
+          button.btn.btn-primary.btn-sm.px-3(type="submit") Search
+          a.btn.btn-outline-secondary.btn-sm.px-3(href=resetUrl) Reset
+
+//- 4. Thanh thao tác hàng loạt khi chọn Checkbox (Tự động ẩn nút theo quyền)
+mixin gridBulkBar(itemLabel, btnClass, canCreate = true, canEdit = true, canDelete = true)
+  if canCreate || canEdit || canDelete
+    .bulk-action-bar
+      .small.fw-semibold
+        i.fa-solid.fa-check-double.text-primary.me-2
+        span(data-selected-count) 0
+        |  #{itemLabel} selected
+      .d-flex.flex-wrap.gap-2
+        if canCreate
+          button.btn.btn-sm.btn-outline-primary(type="button" class=btnClass data-action="duplicate-all")
+            i.fa-regular.fa-copy.me-1
+            | Duplicate Selected
+        if canEdit
+          button.btn.btn-sm.btn-outline-success(type="button" class=btnClass data-action="active")
+            i.fa-solid.fa-circle-check.me-1
+            | Set Active
+          button.btn.btn-sm.btn-outline-warning(type="button" class=btnClass data-action="inactive")
+            i.fa-solid.fa-circle-pause.me-1
+            | Set Inactive
+        if canDelete
+          button.btn.btn-sm.btn-danger(
+            type="button"
+            class=btnClass
+            data-action="delete-all"
+            data-shortcut="delete-multi"
+          )
+            i.fa-regular.fa-trash-can.me-1
+            | Delete Selected (Alt+D)
+
+//- 5. Footer phân trang + chọn số dòng (10 / 15 / 25 / 50)
+mixin gridPagination(pagination, baseUrl, baseQuery)
+  if pagination
+    .admin-card-header.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
+      .d-flex.align-items-center.gap-2.small.text-muted
+        span Show
+        select.form-select.form-select-sm#selectPageLimit(style="width: 74px;")
+          each opt in [10, 15, 25, 50]
+            option(value=opt selected=(pagination.limitItems === opt))= opt
+        span of #{pagination.totalRecords} entries
+
+      if pagination.totalPages > 1
+        nav(aria-label="Pagination")
+          ul.pagination.pagination-sm.mb-0
+            li(class=['page-item', pagination.currentPage <= 1 ? 'disabled' : ''])
+              a.page-link(href=`${baseUrl}?${baseQuery}&page=${pagination.currentPage - 1}`) Prev
+
+            - for (let p = 1; p <= pagination.totalPages; p++)
+              li(class=['page-item', p === pagination.currentPage ? 'active' : ''])
+                a.page-link(href=`${baseUrl}?${baseQuery}&page=${p}`)= p
+
+            li(class=['page-item', pagination.currentPage >= pagination.totalPages ? 'disabled' : ''])
+              a.page-link(href=`${baseUrl}?${baseQuery}&page=${pagination.currentPage + 1}`) Next
+
+//- 6. Modal Import dữ liệu Excel / JSON / XML
+mixin gridImportModal(modalId, formId, title, requiredFields, optionalFields)
+  .modal.fade(id=modalId tabindex="-1" aria-hidden="true")
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          h5.modal-title.fw-bold
+            i.fa-solid.fa-file-import.me-2.text-primary
+            | #{title}
+          button.btn-close(type="button" data-bs-dismiss="modal")
+        form(id=formId enctype="multipart/form-data")
+          .modal-body
+            p.small.text-muted
+              | Upload an 
+              strong .xlsx
+              | , 
+              strong .json
+              | , or 
+              strong .xml
+              |  file. Required: 
+              code= requiredFields
+              if optionalFields
+                | . Optional: 
+                code= optionalFields
+              | .
+            .mb-3
+              input.form-control(
+                type="file"
+                name="file"
+                accept=".xlsx,.xls,.json,.xml"
+                required
+              )
+            .small.text-muted
+              | Tip: Click 
+              strong Export
+              |  first to download a ready-to-use template.
+          .modal-footer
+            button.btn.btn-secondary.btn-sm(type="button" data-bs-dismiss="modal") Cancel
+            button.btn.btn-primary.btn-sm(type="submit")
+              i.fa-solid.fa-upload.me-1
+              | Upload & Import

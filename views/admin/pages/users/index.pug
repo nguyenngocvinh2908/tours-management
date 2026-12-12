@@ -1,0 +1,203 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block main
+  //- Lấy các cờ quyền RBAC từ middleware
+  - const canCreate = (userPermissions || []).includes('users_create')
+  - const canEdit = (userPermissions || []).includes('users_edit')
+  - const canDelete = (userPermissions || []).includes('users_delete')
+  - const hasRowSelection = canCreate || canEdit || canDelete
+  - const hasAnyAction = canEdit || canDelete
+
+  //- Kiểm tra người đang đăng nhập có phải Super Admin hay không
+  - const isCurrentSuperAdmin = adminUser && adminUser.role === 'admin'
+
+  - const currentStatus = statusFilter || 'all'
+  - const currentRoleType = roleFilter || 'all'
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `status=${currentStatus}&role=${currentRoleType}&limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+  - const userColumns = [{ key: 'avatar', label: 'Avatar' }, { key: 'phone', label: 'Phone' }, { key: 'role', label: 'Role & Group' }, { key: 'status', label: 'Status' }]
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Users & Accounts
+      p.text-muted.small.mb-0 Manage system administrators, staff accounts, and registered customers.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#importUsersModal"
+        )
+          i.fa-solid.fa-file-import.me-1
+          | Import
+
+      +gridExportDropdown('btn-export-users')
+      +gridColumnsDropdown('users', userColumns)
+
+      if canCreate
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(
+          href=`${prefixAdmin}/users/create`
+          data-shortcut="create"
+        )
+          i.fa-solid.fa-user-plus.me-1
+          | Add User (Alt+N)
+
+  .admin-card.mb-3
+    .p-3
+      form.row.g-2.align-items-center(action=`${prefixAdmin}/users` method="GET")
+        input(type="hidden" name="limit" value=limitItems)
+        .col-md-4
+          .admin-search-group
+            span.input-group-text
+              i.fa-solid.fa-magnifying-glass
+            input.form-control(
+              type="text"
+              name="keyword"
+              value=searchKeyword
+              placeholder="Search name, email, or phone... (Alt+F)"
+              data-shortcut="search"
+            )
+            if searchKeyword
+              a.btn-clear-search(
+                href=`${prefixAdmin}/users?status=${currentStatus}&role=${currentRoleType}&limit=${limitItems}`
+                title="Clear search"
+              )
+                i.fa-solid.fa-xmark
+
+        .col-md-3
+          select.form-select.form-select-sm(name="role" onchange="this.form.submit()")
+            option(value="all" selected=(currentRoleType === 'all')) All Account Types
+            option(value="admin" selected=(currentRoleType === 'admin')) Super Admin
+            option(value="staff" selected=(currentRoleType === 'staff')) Staff (Admin Portal)
+            option(value="client" selected=(currentRoleType === 'client')) Client (Customer)
+
+        .col-md-2
+          select.form-select.form-select-sm(name="status" onchange="this.form.submit()")
+            option(value="all" selected=(currentStatus === 'all')) All Statuses
+            option(value="active" selected=(currentStatus === 'active')) Active Only
+            option(value="inactive" selected=(currentStatus === 'inactive')) Locked / Inactive
+
+        .col-md-3.d-flex.gap-2.justify-content-md-end
+          button.btn.btn-primary.btn-sm.px-3(type="submit") Search
+          a.btn.btn-outline-secondary.btn-sm.px-3(href=`${prefixAdmin}/users`) Reset
+
+  +gridBulkBar('user(s)', 'btn-bulk-user', canCreate, canEdit, canDelete)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            if hasRowSelection
+              th(style="width: 42px;")
+                input.form-check-input(type="checkbox" name="checkall")
+            th User
+            th(data-col="phone") Phone
+            th(data-col="role") Role & Access Group
+            th(data-col="status") Status
+            if hasAnyAction
+              th.text-end Actions
+        tbody
+          if users && users.length > 0
+            each item in users
+              //- Xác định dòng hiện tại có phải chính tài khoản đang đăng nhập hay là Super Admin không
+              - const isSelf = adminUser && String(adminUser.id) === String(item.id)
+              - const isTargetAdmin = item.role === 'admin'
+              //- Chỉ cho phép thao tác nếu mục tiêu không phải Super Admin, HOẶC người đang đăng nhập chính là Super Admin
+              - const canManageTarget = !isTargetAdmin || isCurrentSuperAdmin
+
+              tr(data-row-id=item.id)
+                if hasRowSelection
+                  td
+                    //- Ẩn ô checkbox ở dòng của chính mình và dòng của Super Admin (nếu người xem là Staff)
+                    if !isSelf && canManageTarget
+                      input.form-check-input(type="checkbox" name="id" value=item.id)
+                td
+                  .d-flex.align-items-center.gap-3
+                    img.rounded-circle(
+                      data-col="avatar"
+                      src=(item.avatar || '/uploads/default-avatar.png')
+                      alt=item.fullName
+                      width="38"
+                      height="38"
+                      style="width: 38px; height: 38px; object-fit: cover;"
+                      onerror="this.src='/uploads/default-avatar.png'"
+                    )
+                    div
+                      a.fw-bold.text-decoration-none.text-reset(href=`${prefixAdmin}/users/detail/${item.id}`)
+                        | #{item.fullName}
+                      if isSelf
+                        span.badge.bg-info-subtle.text-info.ms-2.extra-small You
+                      .extra-small.text-muted= item.email
+                td.small(data-col="phone")= item.phone || '—'
+                td(data-col="role")
+                  if item.role === 'admin'
+                    span.badge.bg-danger-subtle.text-danger Super Admin
+                  else if item.role === 'staff'
+                    span.badge.bg-primary-subtle.text-primary Staff
+                    if item.roleInfo
+                      .extra-small.text-muted.mt-1= item.roleInfo.title
+                  else
+                    span.badge.bg-secondary-subtle.text-secondary Client
+                td(data-col="status")
+                  if item.status === 'active'
+                    span.status-pill.bg-success-subtle.text-success Active
+                  else
+                    span.status-pill.bg-danger-subtle.text-danger Locked
+                if hasAnyAction
+                  td.text-end
+                    if canManageTarget
+                      .btn-group.btn-group-sm
+                        if canEdit
+                          a.btn.btn-outline-primary(href=`${prefixAdmin}/users/edit/${item.id}` title="Edit User")
+                            i.fa-regular.fa-pen-to-square
+                          if !isSelf
+                            if item.status === 'active'
+                              button.btn.btn-outline-warning.btn-toggle-user-status(
+                                type="button"
+                                data-id=item.id
+                                data-status="inactive"
+                                title="Lock Account"
+                              )
+                                i.fa-solid.fa-lock
+                            else
+                              button.btn.btn-outline-success.btn-toggle-user-status(
+                                type="button"
+                                data-id=item.id
+                                data-status="active"
+                                title="Unlock Account"
+                              )
+                                i.fa-solid.fa-unlock
+                        if canDelete && !isSelf
+                          button.btn.btn-outline-danger.btn-delete-user(
+                            type="button"
+                            data-id=item.id
+                            data-title=item.fullName
+                            title="Delete User"
+                          )
+                            i.fa-regular.fa-trash-can
+                    else
+                      //- Hiển thị huy hiệu bảo vệ khi Staff nhìn vào dòng của Super Admin
+                      span.badge.bg-secondary-subtle.text-secondary.extra-small
+                        i.fa-solid.fa-shield-halved.me-1
+                        | Protected
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan="6") No users found matching your criteria.
+
+    +gridPagination(pagination, `${prefixAdmin}/users`, baseQuery)
+
+  if canCreate
+    +gridImportModal(
+      'importUsersModal',
+      'importUsersForm',
+      'Import Users Data',
+      'fullName, email, password',
+      'phone, role, status'
+    )
+
+block script
+  script(src="/admin/js/users.js")

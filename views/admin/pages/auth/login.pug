@@ -1,0 +1,56 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{titlePage} | TourManagement Admin
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    link(rel="stylesheet" href="/admin/css/admin.css")
+  body.admin-auth-body
+    .admin-auth-card
+      .text-center.mb-4
+        .admin-brand-badge.mx-auto.mb-3
+          i.fa-solid.fa-shield-halved
+        h1.h4.fw-bold.mb-1 Admin Control Panel
+        p.text-muted.small.mb-0 Authorized personnel only. Sign in to manage tours & bookings.
+
+      .alert.alert-danger.py-2.px-3.small.d-none#adminLoginError(role="alert")
+
+      form#adminLoginForm(autocomplete="off")
+        .mb-3
+          label.form-label.small.fw-semibold(for="email") Admin Email
+          .input-group
+            span.input-group-text
+              i.fa-regular.fa-envelope.text-muted
+            input.form-control#email(
+              type="email"
+              name="email"
+              placeholder="admin@tourmanagement.com"
+              required
+            )
+
+        .mb-4
+          label.form-label.small.fw-semibold(for="password") Password
+          .input-group
+            span.input-group-text
+              i.fa-solid.fa-lock.text-muted
+            input.form-control#password(
+              type="password"
+              name="password"
+              placeholder="Enter admin password"
+              required
+            )
+
+        button.btn.btn-primary.w-100.py-2.fw-semibold.rounded-3#btnAdminLogin(type="submit")
+          i.fa-solid.fa-right-to-bracket.me-2
+          | Sign In to Dashboard
+
+      .text-center.mt-4.pt-3.border-top
+        a.small.text-decoration-none.text-muted(href="/")
+          i.fa-solid.fa-arrow-left.me-1
+          | Back to Client Storefront
+
+    script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+    script(src="/admin/js/alert.js")
+    script(src="/admin/js/auth.js")

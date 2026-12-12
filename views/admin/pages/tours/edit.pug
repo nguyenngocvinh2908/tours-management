@@ -1,0 +1,85 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/tours.css")
+
+block main
+  .d-flex.align-items-center.justify-content-between.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Edit Tour
+      p.text-muted.small.mb-0 Update package details for #{tour.title}. Press Alt + S to save changes.
+    a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/tours`)
+      i.fa-solid.fa-arrow-left.me-1
+      | Back to List
+
+  .admin-card.p-4
+    form#tourForm(data-mode="edit" data-tour-id=tour.id enctype="multipart/form-data")
+      .row.g-3
+        .col-md-8
+          label.form-label.small.fw-semibold(for="title") Tour Title *
+          input.form-control#title(type="text" name="title" value=tour.title required)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="code") Tour Code
+          input.form-control#code(type="text" name="code" value=tour.code required)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="categoryId") Category
+          select.form-select#categoryId(name="categoryId")
+            option(value="") -- Select Category --
+            if categories
+              each cat in categories
+                option(value=cat.id selected=(selectedCategoryId === cat.id))= cat.title
+
+        .col-md-3
+          label.form-label.small.fw-semibold(for="price") Base Price ($) *
+          input.form-control#price(type="number" name="price" min="0" value=tour.price required)
+
+        .col-md-2
+          label.form-label.small.fw-semibold(for="discount") Discount (%)
+          input.form-control#discount(type="number" name="discount" min="0" max="100" value=tour.discount)
+
+        .col-md-3
+          label.form-label.small.fw-semibold(for="stock") Available Slots *
+          input.form-control#stock(type="number" name="stock" min="0" value=tour.stock required)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="timeStart") Departure Date
+          - const formattedDate = tour.timeStart ? moment(tour.timeStart).format('YYYY-MM-DD') : ''
+          input.form-control#timeStart(type="date" name="timeStart" value=formattedDate)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="position") Display Position
+          input.form-control#position(type="number" name="position" min="1" value=tour.position)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="status") Status
+          select.form-select#status(name="status")
+            option(value="active" selected=(tour.status === 'active')) Active
+            option(value="inactive" selected=(tour.status === 'inactive')) Inactive
+
+        .col-12
+          label.form-label.small.fw-semibold(for="images") Upload New Tour Photos (Max 6 images, Cloudinary)
+          input.form-control#images(type="file" name="images" accept="image/*" multiple)
+          .d-flex.flex-wrap.gap-2.mt-2#tourImagePreview
+
+        .col-12
+          label.form-label.small.fw-semibold(for="imageUrls") Existing / External Image URLs (One URL per line)
+          textarea.form-control#imageUrls(name="imageUrls" rows="3")= tour.imageUrlsText
+
+        .col-12
+          label.form-label.small.fw-semibold(for="information") Tour Information / Highlights
+          textarea.form-control#information(name="information" rows="4")= tour.information
+
+        .col-12
+          label.form-label.small.fw-semibold(for="schedule") Itinerary / Schedule
+          textarea.form-control#schedule(name="schedule" rows="5")= tour.schedule
+
+      .d-flex.justify-content-end.gap-2.mt-4.pt-3.border-top
+        a.btn.btn-outline-secondary.px-4(href=`${prefixAdmin}/tours`) Cancel
+        button.btn.btn-primary.px-4.fw-semibold#btnSaveTour(type="submit" data-shortcut="save")
+          i.fa-solid.fa-floppy-disk.me-2
+          | Update Tour (Alt+S)
+
+block script
+  script(src="/admin/js/tours.js")

@@ -1,15 +1,27 @@
 import streamifier from 'streamifier'
 import cloudinary from '../config/cloudinary'
 
-const streamUpload = (buffer: Buffer): Promise<any> => {
+interface UploadOptions {
+  folder?: string
+  isAvatar?: boolean
+}
+
+const streamUpload = (buffer: Buffer, options: UploadOptions = {}): Promise<any> => {
+  const folder = options.folder || 'tours-management/avatars'
+  const isAvatar = options.isAvatar !== undefined ? options.isAvatar : true
+
+  const transformation = isAvatar
+    ? [
+        { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+        { quality: 'auto', fetch_format: 'auto' }
+      ]
+    : [{ quality: 'auto', fetch_format: 'auto' }]
+
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
-        folder: 'tours-management/avatars',
-        transformation: [
-          { width: 400, height: 400, crop: 'fill', gravity: 'face' },
-          { quality: 'auto', fetch_format: 'auto' }
-        ]
+        folder,
+        transformation
       },
       (error, result) => {
         if (result) {
@@ -24,8 +36,10 @@ const streamUpload = (buffer: Buffer): Promise<any> => {
   })
 }
 
-export const uploadToCloudinary = async (buffer: Buffer): Promise<string> => {
-  console.log(buffer)
-  const result = await streamUpload(buffer)
+export const uploadToCloudinary = async (
+  buffer: Buffer,
+  options: UploadOptions = {}
+): Promise<string> => {
+  const result = await streamUpload(buffer, options)
   return result.secure_url
 }

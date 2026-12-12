@@ -1,0 +1,185 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/orders.css")
+
+block main  - const canEdit = (userPermissions || []).includes('orders_edit')
+  - const canDelete = (userPermissions || []).includes('orders_delete')
+  - const currentStatus = statusFilter || 'all'
+  - const currentPayment = paymentFilter || 'all'
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `status=${currentStatus}&paymentStatus=${currentPayment}&limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+  -
+    const orderColumns = [
+      { key: 'customer', label: 'Customer Info' },
+      { key: 'tours', label: 'Booked Tours' },
+      { key: 'method', label: 'Payment Method' },
+      { key: 'payment', label: 'Payment Status' },
+      { key: 'total', label: 'Total Amount' },
+      { key: 'status', label: 'Order Status' },
+      { key: 'created', label: 'Booked At' }
+    ]
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Bookings & Orders Management
+      p.text-muted.small.mb-0 Review customer tour reservations, confirm payments, manage statuses, and export reports.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      +gridExportDropdown('btn-export-orders')
+      +gridColumnsDropdown('orders', orderColumns)
+
+  .admin-card.mb-3
+    .p-3
+      form.row.g-2.align-items-center(action=`${prefixAdmin}/orders` method="GET")
+        input(type="hidden" name="limit" value=limitItems)
+        .col-md-4
+          .admin-search-group
+            span.input-group-text
+              i.fa-solid.fa-magnifying-glass
+            input.form-control(
+              type="text"
+              name="keyword"
+              value=searchKeyword
+              placeholder="Search booking code, customer, phone... (Alt+F)"
+              data-shortcut="search"
+            )
+            if searchKeyword
+              a.btn-clear-search(
+                href=`${prefixAdmin}/orders?status=${currentStatus}&paymentStatus=${currentPayment}&limit=${limitItems}`
+                title="Clear search"
+              )
+                i.fa-solid.fa-xmark
+
+        .col-md-2
+          select.form-select.form-select-sm(name="status" onchange="this.form.submit()")
+            option(value="all" selected=(currentStatus === 'all')) All Order Status
+            option(value="initial" selected=(currentStatus === 'initial')) Pending (Initial)
+            option(value="confirmed" selected=(currentStatus === 'confirmed')) Confirmed
+            option(value="cancelled" selected=(currentStatus === 'cancelled')) Cancelled
+
+        .col-md-3
+          select.form-select.form-select-sm(name="paymentStatus" onchange="this.form.submit()")
+            option(value="all" selected=(currentPayment === 'all')) All Payment Status
+            option(value="paid" selected=(currentPayment === 'paid')) Paid Only
+            option(value="unpaid" selected=(currentPayment === 'unpaid')) Unpaid Only
+
+        .col-md-3.d-flex.gap-2.justify-content-md-end
+          button.btn.btn-primary.btn-sm.px-3(type="submit") Search
+          a.btn.btn-outline-secondary.btn-sm.px-3(href=`${prefixAdmin}/orders`) Reset
+
+  if canEdit || canDelete
+    .bulk-action-bar
+      .small.fw-semibold
+        i.fa-solid.fa-check-double.text-primary.me-2
+        span(data-selected-count) 0
+        |  booking(s) selected
+      .d-flex.flex-wrap.gap-2
+        if canEdit
+          button.btn.btn-sm.btn-outline-success.btn-bulk-order(type="button" data-action="confirmed")
+            i.fa-solid.fa-circle-check.me-1
+            | Confirm Selected
+          button.btn.btn-sm.btn-outline-primary.btn-bulk-order(type="button" data-action="paid")
+            i.fa-solid.fa-dollar-sign.me-1
+            | Mark Paid
+          button.btn.btn-sm.btn-outline-warning.btn-bulk-order(type="button" data-action="cancelled")
+            i.fa-solid.fa-ban.me-1
+            | Cancel Selected
+        if canDelete
+          button.btn.btn-sm.btn-danger.btn-bulk-order(
+            type="button"
+            data-action="delete-all"
+            data-shortcut="delete-multi"
+          )
+            i.fa-regular.fa-trash-can.me-1
+            | Delete Selected (Alt+D)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            th(style="width: 42px;")
+              input.form-check-input(type="checkbox" name="checkall")
+            th Booking Code
+            th(data-col="customer") Customer
+            th(data-col="tours") Packages
+            th(data-col="method") Method
+            th(data-col="payment") Payment
+            th(data-col="total") Total ($)
+            th(data-col="status") Status
+            th(data-col="created") Booked At
+            th.text-end Actions
+        tbody
+          if orders && orders.length > 0
+            each order in orders
+              tr(data-row-id=order.id)
+                td
+                  input.form-check-input(type="checkbox" name="id" value=order.id)
+                td
+                  a.font-monospace.fw-bold.text-primary.text-decoration-none(href=`${prefixAdmin}/orders/detail/${order.id}`) ##{order.code}
+                  if order.voucherCode
+                    div
+                      span.badge.bg-info-subtle.text-info.extra-small
+                        i.fa-solid.fa-ticket.me-1
+                        | #{order.voucherCode}
+                td(data-col="customer")
+                  .fw-semibold= order.fullName
+                  .extra-small.text-muted #{order.phone}#{order.email ? ' • ' + order.email : ''}
+                td(data-col="tours")
+                  span.fw-semibold #{order.totalToursCount} tour(s)
+                  .extra-small.text-muted #{order.totalGuestsCount} guest(s)
+                td(data-col="method")
+                  span.order-method-badge= order.paymentMethod || 'cash'
+                td(data-col="payment")
+                  if order.paymentStatus === 'paid'
+                    span.status-pill.bg-success-subtle.text-success Paid
+                  else
+                    span.status-pill.bg-warning-subtle.text-warning-emphasis Unpaid
+                td(data-col="total")
+                  .fw-bold.text-primary $#{(order.totalPrice || 0).toLocaleString('en-US')}
+                  if order.discountAmount > 0
+                    .extra-small.text-success -$#{(order.discountAmount || 0).toLocaleString('en-US')}
+                td(data-col="status")
+                  if order.status === 'confirmed'
+                    span.status-pill.bg-success-subtle.text-success Confirmed
+                  else if order.status === 'cancelled'
+                    span.status-pill.bg-danger-subtle.text-danger Cancelled
+                  else
+                    span.status-pill.bg-primary-subtle.text-primary Pending
+                td.small.text-muted(data-col="created")= moment(order.createdAt).format('MMM DD, YYYY HH:mm')
+                td.text-end
+                  .btn-group.btn-group-sm
+                    a.btn.btn-outline-info(href=`${prefixAdmin}/orders/detail/${order.id}` title="View Invoice & Tours")
+                      i.fa-regular.fa-eye
+                    if canEdit && order.status === 'initial'
+                      button.btn.btn-outline-success.btn-quick-order-status(
+                        type="button"
+                        data-id=order.id
+                        data-status="confirmed"
+                        title="Quick Confirm Booking"
+                      )
+                        i.fa-solid.fa-check
+                    if canEdit
+                      a.btn.btn-outline-primary(href=`${prefixAdmin}/orders/edit/${order.id}` title="Edit Booking")
+                        i.fa-regular.fa-pen-to-square
+                    if canDelete
+                      button.btn.btn-outline-danger.btn-delete-order(
+                        type="button"
+                        data-id=order.id
+                        data-title=`#${order.code}`
+                        title="Delete Booking"
+                      )
+                        i.fa-regular.fa-trash-can
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan="10")
+                i.fa-regular.fa-calendar-xmark.fs-2.d-block.mb-2
+                | No booking orders found matching your criteria.
+
+    +gridPagination(pagination, `${prefixAdmin}/orders`, baseQuery)
+
+block script
+  script(src="/admin/js/orders.js")

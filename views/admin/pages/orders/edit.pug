@@ -1,0 +1,66 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/orders.css")
+
+block main
+  .d-flex.align-items-center.justify-content-between.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Edit Booking ##{order.code}
+      p.text-muted.small.mb-0 Update booking status, payment confirmation, or customer contact details.
+    a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/orders/detail/${order.id}`)
+      i.fa-solid.fa-arrow-left.me-1
+      | Back to Detail
+
+  .admin-card.p-4
+    form#orderForm(data-order-id=order.id)
+      .row.g-3
+        .col-md-4
+          label.form-label.small.fw-semibold(for="status") Booking Status
+          select.form-select#status(name="status")
+            option(value="initial" selected=(order.status === 'initial')) Pending (Initial)
+            option(value="confirmed" selected=(order.status === 'confirmed')) Confirmed
+            option(value="cancelled" selected=(order.status === 'cancelled')) Cancelled (Auto-restores tour stock)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="paymentStatus") Payment Status
+          select.form-select#paymentStatus(name="paymentStatus")
+            option(value="unpaid" selected=(order.paymentStatus === 'unpaid')) Unpaid
+            option(value="paid" selected=(order.paymentStatus === 'paid')) Paid
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="paymentMethod") Payment Method
+          select.form-select#paymentMethod(name="paymentMethod")
+            option(value="cash" selected=(order.paymentMethod === 'cash')) Cash
+            option(value="banking" selected=(order.paymentMethod === 'banking')) Bank Transfer
+            option(value="vnpay" selected=(order.paymentMethod === 'vnpay')) VNPay
+            option(value="momo" selected=(order.paymentMethod === 'momo')) MoMo
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="fullName") Customer Full Name *
+          input.form-control#fullName(type="text" name="fullName" value=order.fullName required)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="phone") Phone Number *
+          input.form-control#phone(type="text" name="phone" value=order.phone required)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="email") Email Address
+          input.form-control#email(type="email" name="email" value=(order.email || ''))
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="address") Address
+          input.form-control#address(type="text" name="address" value=(order.address || ''))
+
+        .col-12
+          label.form-label.small.fw-semibold(for="note") Admin / Customer Note
+          textarea.form-control#note(name="note" rows="3")= order.note || ''
+
+      .d-flex.justify-content-end.gap-2.mt-4.pt-3.border-top
+        a.btn.btn-outline-secondary.px-4(href=`${prefixAdmin}/orders/detail/${order.id}`) Cancel
+        button.btn.btn-primary.px-4.fw-semibold#btnSaveOrder(type="submit" data-shortcut="save")
+          i.fa-solid.fa-floppy-disk.me-2
+          | Save Changes (Alt+S)
+
+block script
+  script(src="/admin/js/orders.js")

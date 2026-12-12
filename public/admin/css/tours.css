@@ -1,0 +1,235 @@
+/* ==========================================================================
+   TOURS MODULE STYLES (views/admin/pages/tours/*)
+   ========================================================================== */
+.tour-table-thumb {
+  width: 64px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border);
+}
+
+.tour-form-preview-item {
+  width: 88px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--admin-border);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+/* Trang xem chi tiết Tour (detail.pug) */
+.detail-main-frame {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-card-header);
+}
+
+.detail-main-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s ease;
+}
+
+.detail-gallery-thumb {
+  width: 78px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: all 0.2s ease;
+}
+
+.detail-gallery-thumb:hover,
+.detail-gallery-thumb.active {
+  opacity: 1;
+  border-color: var(--admin-primary);
+  transform: translateY(-2px);
+}
+
+.detail-spec-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-card-header);
+}
+
+.detail-content-box {
+  background-color: var(--admin-card-header);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--admin-text);
+  white-space: pre-line;
+}
+
+/* =========================================================
+   UI/UX POLISH CHO TRANG TOUR DETAIL (DARK & LIGHT MODE)
+   ========================================================= */
+
+/* Chống giật layout khi hover trên các card chi tiết */
+.tour-detail-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  transform: none !important;
+}
+
+.tour-detail-card:hover {
+  transform: none !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+/* Khung ảnh chính bên trái */
+.tour-main-img-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.tour-main-img-wrap img {
+  height: 335px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.tour-main-img-wrap:hover img {
+  transform: scale(1.02);
+}
+
+.tour-img-count-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Dải ảnh thu nhỏ (Thumbnails) */
+.tour-detail-thumb {
+  width: 74px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  opacity: 0.7;
+  transition: all 0.2s ease;
+}
+
+.tour-detail-thumb:hover {
+  opacity: 1;
+  border-color: rgba(59, 130, 246, 0.6);
+}
+
+.tour-detail-thumb.active,
+.tour-detail-thumb.border-primary {
+  opacity: 1;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+/* 3 Thẻ chỉ số thông số tour (Tự thích ứng Dark Mode & Light Mode) */
+.tour-stat-box {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-top-width: 3px;
+  height: 100%;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tour-stat-box:hover {
+  background: rgba(148, 163, 184, 0.13);
+}
+
+.tour-stat-box.stat-price {
+  border-top-color: #3b82f6;
+}
+
+.tour-stat-box.stat-discount {
+  border-top-color: #ef4444;
+}
+
+.tour-stat-box.stat-stock {
+  border-top-color: #10b981;
+}
+
+.tour-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.tour-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 6px;
+}
+
+.tour-stat-sub {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* Bảng thông số kỹ thuật */
+.tour-spec-table th {
+  width: 175px;
+  padding: 12px 0;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #94a3b8;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.tour-spec-table td {
+  padding: 12px 0;
+  font-size: 14px;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.tour-spec-table tr:last-child th,
+.tour-spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Icon tiêu đề khối mô tả & lịch trình */
+.tour-section-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.tour-rich-content ul {
+  padding-left: 18px;
+  margin-bottom: 0;
+}
+
+.tour-rich-content li {
+  margin-bottom: 8px;
+}

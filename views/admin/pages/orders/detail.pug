@@ -1,0 +1,141 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/orders.css")
+
+block main  - const canEdit = (userPermissions || []).includes('orders_edit')
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      .d-flex.align-items-center.gap-2.mb-1
+        span.badge.bg-primary-subtle.text-primary.font-monospace BOOKING ##{order.code}
+        if order.status === 'confirmed'
+          span.status-pill.bg-success-subtle.text-success Confirmed
+        else if order.status === 'cancelled'
+          span.status-pill.bg-danger-subtle.text-danger Cancelled
+        else
+          span.status-pill.bg-primary-subtle.text-primary Pending (Initial)
+
+        if order.paymentStatus === 'paid'
+          span.status-pill.bg-success-subtle.text-success Paid
+        else
+          span.status-pill.bg-warning-subtle.text-warning-emphasis Unpaid
+
+      h1.h4.fw-bold.mb-0 Customer: #{order.fullName}
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/orders`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to List
+      if canEdit && order.status !== 'confirmed'
+        button.btn.btn-success.btn-sm.rounded-pill.px-3.btn-quick-order-status(
+          type="button"
+          data-id=order.id
+          data-status="confirmed"
+        )
+          i.fa-solid.fa-circle-check.me-1
+          | Confirm Order
+      if canEdit && order.paymentStatus !== 'paid'
+        button.btn.btn-outline-success.btn-sm.rounded-pill.px-3.btn-quick-order-payment(
+          type="button"
+          data-id=order.id
+          data-payment="paid"
+        )
+          i.fa-solid.fa-dollar-sign.me-1
+          | Mark as Paid
+      if canEdit
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/orders/edit/${order.id}`)
+          i.fa-regular.fa-pen-to-square.me-1
+          | Edit Booking
+
+  .row.g-4.mb-4
+    .col-lg-7
+      .admin-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.mb-3 Customer & Contact Information
+        .table-responsive
+          table.table.table-borderless.align-middle.mb-0
+            tbody
+              tr.border-bottom
+                th.ps-0(style="width: 170px;") Full Name
+                td.fw-bold= order.fullName
+              tr.border-bottom
+                th.ps-0 Phone Number
+                td.font-monospace= order.phone
+              tr.border-bottom
+                th.ps-0 Email Address
+                td= order.email || 'Not provided'
+              tr.border-bottom
+                th.ps-0 Address
+                td= order.address || 'Not provided'
+              tr
+                th.ps-0 Booked At
+                td.small.text-muted= moment(order.createdAt).format('MMMM DD, YYYY HH:mm:ss')
+
+        if order.note
+          .mt-3
+            .extra-small.text-muted.fw-bold.text-uppercase.mb-1 Customer Note
+            .order-note-box= order.note
+
+    .col-lg-5
+      .admin-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.mb-3 Payment Summary
+        .order-summary-card
+          .d-flex.justify-content-between.mb-2.small
+            span.text-muted Payment Method
+            span.order-method-badge= order.paymentMethod || 'cash'
+          .d-flex.justify-content-between.mb-2.small
+            span.text-muted Subtotal
+            span.fw-semibold $#{(order.subtotalPrice || 0).toLocaleString('en-US')}
+          .d-flex.justify-content-between.mb-2.small
+            span.text-muted
+              | Voucher Discount 
+              if order.voucherCode
+                span.badge.bg-info-subtle.text-info.ms-1= order.voucherCode
+            span.text-success.fw-semibold -$#{(order.discountAmount || 0).toLocaleString('en-US')}
+          hr
+          .d-flex.justify-content-between.align-items-baseline
+            span.fw-bold Total Payable
+            span.h4.fw-bold.text-primary.mb-0 $#{(order.totalPrice || 0).toLocaleString('en-US')}
+
+  .admin-card
+    .admin-card-header
+      h2.h6.fw-bold.mb-0 Booked Tour Packages (#{order.items ? order.items.length : 0})
+
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0
+        thead
+          tr
+            th Tour Package
+            th Departure Date
+            th Unit Price ($)
+            th Discount
+            th Quantity
+            th.text-end Line Total ($)
+        tbody
+          if order.items && order.items.length > 0
+            each item in order.items
+              tr
+                td
+                  if item.tour
+                    .d-flex.align-items-center.gap-3
+                      img.order-item-thumb(src=item.tour.thumbnail alt=item.tour.title)
+                      div
+                        a.fw-bold.text-decoration-none.text-reset(href=`${prefixAdmin}/tours/detail/${item.tour.id}`)= item.tour.title
+                        .extra-small.text-muted.font-monospace= item.tour.code
+                  else
+                    span.text-muted Tour ##{item.tourId} (Deleted)
+                td.small= item.timeStart ? moment(item.timeStart).format('MMM DD, YYYY') : 'N/A'
+                td $#{(item.price || 0).toLocaleString('en-US')}
+                td
+                  if item.discount > 0
+                    span.badge.bg-danger-subtle.text-danger -#{item.discount}%
+                  else
+                    span.text-muted 0%
+                td.fw-semibold x#{item.quantity}
+                td.text-end.fw-bold.text-primary $#{(item.totalPrice || 0).toLocaleString('en-US')}
+          else
+            tr
+              td.text-center.py-4.text-muted(colspan="6") No tour items found in this order.
+
+block script
+  script(src="/admin/js/orders.js")

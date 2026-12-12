@@ -105,7 +105,8 @@ export const index = async (req: Request, res: Response) => {
       tours,
       totalTours: count,
       pagination: { currentPage, totalPages, limit },
-      filter: { keyword, discountOnly, priceRange, sort }
+      filter: { keyword, discountOnly, priceRange, sort },
+      currentPath: '/tours'
     })
   } catch (error) {
     console.error('Tours Page Error:', error)
@@ -114,7 +115,8 @@ export const index = async (req: Request, res: Response) => {
       tours: [],
       totalTours: 0,
       pagination: { currentPage: 1, totalPages: 0, limit: 9 },
-      filter: { keyword: '', discountOnly: false, priceRange: '', sort: 'position-desc' }
+      filter: { keyword: '', discountOnly: false, priceRange: '', sort: 'position-desc' },
+      currentPath: '/tours'
     })
   }
 }

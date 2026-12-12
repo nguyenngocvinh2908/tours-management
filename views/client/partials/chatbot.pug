@@ -1,0 +1,40 @@
+.ai-chatbot-wrapper
+  //- Nút mở khung chat nổi góc phải
+  button#ai-chatbot-toggle.ai-chatbot-toggle(type="button" title="Chat with AI Travel Assistant")
+    i.fa-solid.fa-robot
+    span.ai-chatbot-badge AI
+
+  //- Cửa sổ chat chính
+  #ai-chatbot-box.ai-chatbot-box
+    .ai-chatbot-header
+      .ai-chatbot-header-info
+        .ai-chatbot-avatar
+          i.fa-solid.fa-robot
+          span.ai-avatar-online
+        div
+          h6.mb-0 AI Travel Assistant
+          .ai-status-line
+            span.ai-status-dot
+            span Online • Ready to help
+      .ai-chatbot-actions
+        button#ai-chatbot-close(type="button" title="Minimize")
+          i.fa-solid.fa-xmark
+
+    #ai-chatbot-messages.ai-chatbot-messages
+      .ai-msg.ai-msg-bot
+        .ai-msg-bubble
+          | Hello! 👋 I'm the AI assistant for 
+          strong Tours Management
+          | . Looking for a tour by destination, USD budget, or active promo codes? Ask me anything!
+
+    //- Các nút câu hỏi gợi ý nhanh
+    .ai-chatbot-suggestions
+      button.ai-suggest-btn(type="button" data-prompt="Recommend some featured tours available right now") 🌟 Featured Tours
+      button.ai-suggest-btn(type="button" data-prompt="What promo codes or vouchers are currently active?") 🎟️ Promo Codes
+      button.ai-suggest-btn(type="button" data-prompt="Show me tours under $300") 💰 Under $300
+
+    //- Khu vực nhập tin nhắn
+    form#ai-chatbot-form.ai-chatbot-input-area
+      input#ai-chatbot-input(type="text" placeholder="Ask about tours, prices, vouchers..." autocomplete="off")
+      button#ai-chatbot-send(type="submit" title="Send")
+        i.fa-solid.fa-paper-plane

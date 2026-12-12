@@ -1,0 +1,71 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/users.css")
+
+block main
+  .d-flex.align-items-center.justify-content-between.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Create New Account
+      p.text-muted.small.mb-0 Register a new staff or customer account with encrypted password.
+    a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/users`)
+      i.fa-solid.fa-arrow-left.me-1
+      | Back to List
+
+  .admin-card.p-4
+    form#userForm(data-mode="create" enctype="multipart/form-data")
+      .row.g-3
+        .col-md-6
+          label.form-label.small.fw-semibold(for="fullName") Full Name *
+          input.form-control#fullName(type="text" name="fullName" required)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="email") Email Address *
+          input.form-control#email(type="email" name="email" required)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="password") Password *
+          input.form-control#password(type="password" name="password" minlength="6" required)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="phone") Phone Number
+          input.form-control#phone(type="text" name="phone")
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="role") Account Type *
+          select.form-select#role(name="role")
+            option(value="client" selected) Client (Customer)
+            option(value="staff") Staff (Admin Portal)
+            option(value="admin") Administrator
+
+        .col-md-4#roleGroupWrapper.d-none
+          label.form-label.small.fw-semibold(for="roleId") RBAC Permission Group
+          select.form-select#roleId(name="roleId")
+            option(value="") -- Default / Unassigned --
+            if roles
+              each r in roles
+                option(value=r.id)= r.title
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="status") Account Status
+          select.form-select#status(name="status")
+            option(value="active" selected) Active
+            option(value="inactive") Inactive / Locked
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="avatar") Upload Avatar (Cloudinary)
+          input.form-control#avatar(type="file" name="avatar" accept="image/*")
+          img.user-avatar-lg.mt-2.d-none#avatarPreview(src="" alt="Preview")
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="avatarUrl") Or External Avatar URL
+          input.form-control#avatarUrl(type="text" name="avatarUrl" placeholder="/uploads/default-avatar.png")
+
+      .d-flex.justify-content-end.gap-2.mt-4.pt-3.border-top
+        a.btn.btn-outline-secondary.px-4(href=`${prefixAdmin}/users`) Cancel
+        button.btn.btn-primary.px-4.fw-semibold#btnSaveUser(type="submit" data-shortcut="save")
+          i.fa-solid.fa-floppy-disk.me-2
+          | Create Account (Alt+S)
+
+block script
+  script(src="/admin/js/users.js")

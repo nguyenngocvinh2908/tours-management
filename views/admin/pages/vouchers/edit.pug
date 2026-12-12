@@ -1,0 +1,76 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/vouchers.css")
+
+block main
+  .d-flex.align-items-center.justify-content-between.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Edit Voucher: #{voucher.code}
+      p.text-muted.small.mb-0 Modify discount value, validity dates, or remaining stock.
+    a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/vouchers`)
+      i.fa-solid.fa-arrow-left.me-1
+      | Back to List
+
+  .admin-card.p-4
+    form#voucherForm(data-mode="edit" data-voucher-id=voucher.id)
+      .row.g-3
+        .col-md-4
+          label.form-label.small.fw-semibold(for="code") Voucher Code *
+          input.form-control.font-monospace.text-uppercase#code(
+            type="text"
+            name="code"
+            value=voucher.code
+            required
+          )
+
+        .col-md-8
+          label.form-label.small.fw-semibold(for="title") Campaign Title *
+          input.form-control#title(type="text" name="title" value=voucher.title required)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="discountType") Discount Type *
+          select.form-select#discountType(name="discountType")
+            option(value="fixed" selected=(voucher.discountType === 'fixed')) Fixed Amount ($)
+            option(value="percent" selected=(voucher.discountType === 'percent')) Percentage (%)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="discountValue") Discount Value *
+          input.form-control#discountValue(type="number" name="discountValue" min="1" value=voucher.discountValue required)
+
+        div(class=['col-md-4', voucher.discountType === 'percent' ? '' : 'd-none'] id="maxDiscountWrapper")
+          label.form-label.small.fw-semibold(for="maxDiscount") Max Discount Cap ($)
+          input.form-control#maxDiscount(type="number" name="maxDiscount" min="0" value=(voucher.maxDiscount || ''))
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="minOrderValue") Minimum Order Value ($)
+          input.form-control#minOrderValue(type="number" name="minOrderValue" min="0" value=voucher.minOrderValue)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="stock") Usage Quantity (Stock) *
+          input.form-control#stock(type="number" name="stock" min="0" value=voucher.stock required)
+
+        .col-md-4
+          label.form-label.small.fw-semibold(for="status") Status
+          select.form-select#status(name="status")
+            option(value="active" selected=(Number(voucher.status) === 1)) Active (1)
+            option(value="inactive" selected=(Number(voucher.status) === 0)) Inactive (0)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="startDate") Valid From (Start Date)
+          - const formattedStart = voucher.startDate ? moment(voucher.startDate).format('YYYY-MM-DD') : ''
+          input.form-control#startDate(type="date" name="startDate" value=formattedStart)
+
+        .col-md-6
+          label.form-label.small.fw-semibold(for="endDate") Valid Until (End Date)
+          - const formattedEnd = voucher.endDate ? moment(voucher.endDate).format('YYYY-MM-DD') : ''
+          input.form-control#endDate(type="date" name="endDate" value=formattedEnd)
+
+      .d-flex.justify-content-end.gap-2.mt-4.pt-3.border-top
+        a.btn.btn-outline-secondary.px-4(href=`${prefixAdmin}/vouchers`) Cancel
+        button.btn.btn-primary.px-4.fw-semibold#btnSaveVoucher(type="submit" data-shortcut="save")
+          i.fa-solid.fa-floppy-disk.me-2
+          | Update Voucher (Alt+S)
+
+block script
+  script(src="/admin/js/vouchers.js")

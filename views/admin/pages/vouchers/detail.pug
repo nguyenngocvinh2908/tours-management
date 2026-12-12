@@ -1,0 +1,139 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/vouchers.css")
+
+block main  - const canCreate = (userPermissions || []).includes('vouchers_create')
+  - const canEdit = (userPermissions || []).includes('vouchers_edit')
+  - const canDelete = (userPermissions || []).includes('vouchers_delete')
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      .d-flex.align-items-center.gap-2.mb-1
+        span.voucher-code-chip
+          i.fa-solid.fa-ticket
+          | #{voucher.code}
+        if voucher.validityState === 'valid'
+          span.status-pill.bg-success-subtle.text-success Active
+        else if voucher.validityState === 'expired'
+          span.status-pill.bg-danger-subtle.text-danger Expired
+        else
+          span.status-pill.bg-secondary-subtle.text-secondary= voucher.validityLabel
+      h1.h4.fw-bold.mb-0= voucher.title
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/vouchers`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to List
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3.btn-duplicate-voucher(
+          type="button"
+          data-id=voucher.id
+        )
+          i.fa-regular.fa-copy.me-1
+          | Duplicate
+      if canDelete
+        button.btn.btn-outline-danger.btn-sm.rounded-pill.px-3.btn-delete-voucher(
+          type="button"
+          data-id=voucher.id
+          data-title=voucher.code
+        )
+          i.fa-regular.fa-trash-can.me-1
+          | Delete
+      if canEdit
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/vouchers/edit/${voucher.id}`)
+          i.fa-regular.fa-pen-to-square.me-1
+          | Edit Voucher
+
+  .row.g-4.mb-4
+    .col-lg-5
+      .admin-card.p-4.h-100
+        .voucher-ticket-card.h-100.d-flex.flex-column.justify-content-between
+          div
+            .extra-small.text-uppercase.fw-bold.text-primary Promotional Offer
+            if voucher.discountType === 'percent'
+              .display-6.fw-bold.text-primary.my-2 #{voucher.discountValue}% OFF
+              if voucher.maxDiscount
+                .small.text-muted Maximum discount: $#{(voucher.maxDiscount || 0).toLocaleString('en-US')}
+            else
+              .display-6.fw-bold.text-primary.my-2 -$#{(voucher.discountValue || 0).toLocaleString('en-US')}
+              .small.text-muted Flat deduction on eligible bookings
+
+          .pt-3.mt-3.border-top.small
+            .d-flex.justify-content-between.mb-1
+              span.text-muted Minimum Order:
+              span.fw-bold $#{(voucher.minOrderValue || 0).toLocaleString('en-US')}
+            .d-flex.justify-content-between
+              span.text-muted Remaining Stock:
+              span.fw-bold #{voucher.stock} uses left
+
+    .col-lg-7
+      .admin-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.mb-3 Campaign Rules & Schedule
+        .row.g-3.mb-3
+          .col-sm-6
+            .voucher-spec-box
+              .extra-small.text-muted.fw-semibold TOTAL REDEMPTIONS
+              .h4.fw-bold.mb-0.mt-1
+                | #{appliedOrders.length} 
+                span.fs-6.fw-normal.text-muted bookings
+          .col-sm-6
+            .voucher-spec-box
+              .extra-small.text-muted.fw-semibold REMAINING USES
+              .h4.fw-bold.mb-0.mt-1
+                | #{voucher.stock} 
+                span.fs-6.fw-normal.text-muted slots
+
+        .table-responsive
+          table.table.table-borderless.align-middle.mb-0
+            tbody
+              tr.border-bottom
+                th.ps-0(style="width: 170px;") Start Date
+                td= voucher.startDate ? moment(voucher.startDate).format('MMMM DD, YYYY') : 'Active immediately'
+              tr.border-bottom
+                th.ps-0 End Date
+                td= voucher.endDate ? moment(voucher.endDate).format('MMMM DD, YYYY') : 'No expiration date'
+              tr
+                th.ps-0 Created At
+                td.small.text-muted= moment(voucher.createdAt).format('MMM DD, YYYY HH:mm')
+
+  .admin-card
+    .admin-card-header
+      h2.h6.fw-bold.mb-0 Bookings Using "#{voucher.code}" (#{appliedOrders.length})
+
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0
+        thead
+          tr
+            th Booking Code
+            th Customer
+            th Discount Applied
+            th Total Paid ($)
+            th Order Status
+            th.text-end Detail
+        tbody
+          if appliedOrders && appliedOrders.length > 0
+            each ord in appliedOrders
+              tr
+                td.font-monospace.fw-bold.text-primary ##{ord.code}
+                td
+                  .fw-semibold= ord.fullName
+                  .extra-small.text-muted= ord.phone
+                td.text-success.fw-semibold -$#{(ord.discountAmount || 0).toLocaleString('en-US')}
+                td.fw-bold $#{(ord.totalPrice || 0).toLocaleString('en-US')}
+                td
+                  if ord.status === 'confirmed'
+                    span.status-pill.bg-success-subtle.text-success Confirmed
+                  else if ord.status === 'cancelled'
+                    span.status-pill.bg-danger-subtle.text-danger Cancelled
+                  else
+                    span.status-pill.bg-primary-subtle.text-primary Pending
+                td.text-end
+                  a.btn.btn-outline-info.btn-sm(href=`${prefixAdmin}/orders/detail/${ord.id}`)
+                    i.fa-regular.fa-eye
+          else
+            tr
+              td.text-center.py-4.text-muted(colspan="6") No bookings have redeemed this voucher code yet.
+
+block script
+  script(src="/admin/js/vouchers.js")

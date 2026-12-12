@@ -1,0 +1,139 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/users.css")
+
+block main
+  - const canCreate = (userPermissions || []).includes('roles_create')
+  - const canEdit = (userPermissions || []).includes('roles_edit')
+  - const canDelete = (userPermissions || []).includes('roles_delete')
+  - const canPermissions = (userPermissions || []).includes('roles_permissions')
+  - const hasRowSelection = canCreate || canDelete
+  - const hasAnyAction = canPermissions || canEdit || canCreate || canDelete
+
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Roles & Access Groups
+      p.text-muted.small.mb-0 Define staff role groups and configure module-level permissions.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      if canPermissions
+        a.btn.btn-outline-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/roles/permissions`)
+          i.fa-solid.fa-shield-halved.me-1
+          | Permissions Matrix
+
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#importRolesModal"
+        )
+          i.fa-solid.fa-file-import.me-1
+          | Import
+
+      +gridExportDropdown('btn-export-roles')
+
+      if canCreate
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(
+          href=`${prefixAdmin}/roles/create`
+          data-shortcut="create"
+        )
+          i.fa-solid.fa-plus.me-1
+          | Add Role (Alt+N)
+
+  .admin-card.mb-3
+    .p-3
+      form.row.g-2.align-items-center(action=`${prefixAdmin}/roles` method="GET")
+        input(type="hidden" name="limit" value=limitItems)
+        .col-md-6
+          .admin-search-group
+            span.input-group-text
+              i.fa-solid.fa-magnifying-glass
+            input.form-control(
+              type="text"
+              name="keyword"
+              value=searchKeyword
+              placeholder="Search role name or description... (Alt+F)"
+              data-shortcut="search"
+            )
+            if searchKeyword
+              a.btn-clear-search(href=`${prefixAdmin}/roles?limit=${limitItems}`)
+                i.fa-solid.fa-xmark
+        .col-md-6.d-flex.gap-2.justify-content-md-end
+          button.btn.btn-primary.btn-sm.px-3(type="submit") Search
+          a.btn.btn-outline-secondary.btn-sm.px-3(href=`${prefixAdmin}/roles`) Reset
+
+  if hasRowSelection
+    .bulk-action-bar
+      .small.fw-semibold
+        i.fa-solid.fa-check-double.text-primary.me-2
+        span(data-selected-count) 0
+        |  role(s) selected
+      .d-flex.gap-2
+        if canCreate
+          button.btn.btn-sm.btn-outline-primary.btn-bulk-role(type="button" data-action="duplicate-all")
+            i.fa-regular.fa-copy.me-1
+            | Duplicate Selected
+        if canDelete
+          button.btn.btn-sm.btn-danger.btn-bulk-role(type="button" data-action="delete-all" data-shortcut="delete-multi")
+            i.fa-regular.fa-trash-can.me-1
+            | Delete Selected (Alt+D)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            if hasRowSelection
+              th(style="width: 42px;")
+                input.form-check-input(type="checkbox" name="checkall")
+            th Role Name
+            th Description
+            th Granted Permissions
+            th Assigned Users
+            if hasAnyAction
+              th.text-end Actions
+        tbody
+          if roles && roles.length > 0
+            each role in roles
+              tr(data-row-id=role.id)
+                if hasRowSelection
+                  td
+                    input.form-check-input(type="checkbox" name="id" value=role.id)
+                td.fw-bold= role.title
+                td.text-muted.small= role.description || 'No description'
+                td
+                  span.badge.bg-primary-subtle.text-primary #{role.permissionsList.length} permissions
+                td
+                  span.badge.bg-secondary-subtle.text-secondary #{role.userCount || 0} accounts
+                if hasAnyAction
+                  td.text-end
+                    .btn-group.btn-group-sm
+                      if canPermissions
+                        a.btn.btn-outline-info(href=`${prefixAdmin}/roles/permissions` title="Configure Permissions")
+                          i.fa-solid.fa-shield-halved
+                      if canEdit
+                        a.btn.btn-outline-primary(href=`${prefixAdmin}/roles/edit/${role.id}` title="Edit Role")
+                          i.fa-regular.fa-pen-to-square
+                      if canCreate
+                        button.btn.btn-outline-secondary.btn-duplicate-role(type="button" data-id=role.id title="Duplicate Role")
+                          i.fa-regular.fa-copy
+                      if canDelete
+                        button.btn.btn-outline-danger.btn-delete-role(type="button" data-id=role.id data-title=role.title title="Delete Role")
+                          i.fa-regular.fa-trash-can
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan=(4 + (hasRowSelection ? 1 : 0) + (hasAnyAction ? 1 : 0))) No roles found.
+
+    +gridPagination(pagination, `${prefixAdmin}/roles`, baseQuery)
+
+  if canCreate
+    +gridImportModal('importRolesModal', 'importRolesForm', 'Import Roles Data', 'title', 'description, permissions')
+
+block script
+  script(src="/admin/js/roles.js")

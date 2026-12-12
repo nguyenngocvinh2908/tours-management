@@ -1,0 +1,523 @@
+/* ==========================================================================
+   ADMIN DESIGN SYSTEM: GLOBAL SHELL, DARK MODE, DATAGRID & FORM CONTROLS
+   ========================================================================== */
+:root {
+  --admin-sidebar-w: 256px;
+  --admin-topbar-h: 64px;
+  --admin-bg: #f4f6f9;
+  --admin-card-bg: #ffffff;
+  --admin-card-header: #f8fafc;
+  --admin-border: #e2e8f0;
+  --admin-text: #0f172a;
+  --admin-muted: #64748b;
+  --admin-primary: #0d6efd;
+  --admin-primary-soft: rgba(13, 110, 253, 0.1);
+  --admin-hover-row: #f8fafc;
+  --admin-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --admin-shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+body.admin-dark {
+  --admin-bg: #0b1120;
+  --admin-card-bg: #111827;
+  --admin-card-header: #1e293b;
+  --admin-border: #1f2937;
+  --admin-text: #f1f5f9;
+  --admin-muted: #94a3b8;
+  --admin-primary: #3b82f6;
+  --admin-primary-soft: rgba(59, 130, 246, 0.16);
+  --admin-hover-row: #1e293b;
+  --admin-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --admin-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   1. AUTH PAGE (/admin/auth/login)
+   ========================================================================== */
+.admin-auth-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 48%, #020617 100%);
+  padding: 20px;
+}
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px 34px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-brand-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 10px 20px rgba(13, 110, 253, 0.3);
+}
+
+/* ==========================================================================
+   2. MAIN SHELL (STICKY SIDEBAR & TOPBAR)
+   ========================================================================== */
+.admin-body {
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: var(--admin-sidebar-w);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1020;
+}
+
+.admin-sidebar.collapsed {
+  margin-left: calc(var(--admin-sidebar-w) * -1);
+}
+
+.sidebar-header {
+  height: var(--admin-topbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  text-decoration: none;
+}
+
+.sidebar-brand .brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 14px;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #64748b;
+  padding: 14px 12px 6px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  transition: all 0.18s ease;
+}
+
+.sidebar-link i {
+  width: 18px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  transform: translateX(2px);
+}
+
+.sidebar-link.active {
+  background: linear-gradient(90deg, #0d6efd 0%, #2563eb 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(13, 110, 253, 0.35);
+}
+
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-footer .btn {
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.sidebar-footer .btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  height: var(--admin-topbar-h);
+  position: sticky;
+  top: 0;
+  z-index: 1010;
+  background: var(--admin-card-bg);
+  border-bottom: 1px solid var(--admin-border);
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(8px);
+}
+
+.admin-content {
+  padding: 26px;
+  flex: 1;
+}
+
+/* ==========================================================================
+   3. STAT CARDS (DASHBOARD KPI CARDS)
+   ========================================================================== */
+.admin-stat-card {
+  position: relative;
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--admin-shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--admin-shadow-md);
+  border-color: var(--admin-primary);
+  color: inherit;
+}
+
+.admin-stat-card .stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   4. ADMIN CARD & DATAGRID TABLE POLISH
+   ========================================================================== */
+.admin-card {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-sm);
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-card-header {
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-card-header);
+}
+
+.admin-card .table {
+  color: var(--admin-text);
+  margin-bottom: 0;
+}
+
+.admin-card .table thead th {
+  background-color: var(--admin-card-header);
+  color: var(--admin-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin-card .table tbody th,
+.admin-card .table tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 13.5px;
+  background-color: transparent;
+  color: var(--admin-text);
+}
+
+.admin-card .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-card .table-hover tbody tr:hover td {
+  background-color: var(--admin-hover-row);
+}
+
+/* Status Pill với chấm tròn chỉ thị */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-pill::before {
+  margin-top: 2px;
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* Bulk Action Bar (Hiện khi chọn >= 1 checkbox) */
+.bulk-action-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  background: var(--admin-primary-soft);
+  border: 1px solid rgba(13, 110, 253, 0.25);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.bulk-action-bar.show {
+  display: flex;
+}
+
+/* ==========================================================================
+   5. GLOBAL FORM CONTROLS & DARK MODE OVERRIDES
+   ========================================================================== */
+.admin-card .form-label {
+  color: var(--admin-text);
+  margin-bottom: 6px;
+  letter-spacing: 0.1px;
+}
+
+.admin-card .form-control,
+.admin-card .form-select {
+  border-radius: 10px;
+  border: 1.5px solid var(--admin-border);
+  padding: 9px 13px;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-card .form-control:focus,
+.admin-card .form-select:focus {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.18);
+}
+
+body.admin-dark .btn-light {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.admin-dark .dropdown-menu,
+body.admin-dark .modal-content {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.admin-dark .dropdown-item {
+  color: #e2e8f0;
+}
+
+body.admin-dark .dropdown-item:hover {
+  background-color: #334155;
+}
+
+body.admin-dark .text-muted {
+  color: var(--admin-muted) !important;
+}
+
+body.admin-dark .form-control,
+body.admin-dark .form-select,
+body.admin-dark .input-group-text {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+
+body.admin-dark .form-control::placeholder {
+  color: #64748b !important;
+}
+
+body.admin-dark .form-control:focus,
+body.admin-dark .form-select:focus {
+  background-color: #131c31 !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.22) !important;
+}
+
+body.admin-dark input[type="file"]::file-selector-button {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border: none;
+  border-right: 1px solid #334155;
+  padding: 8px 14px;
+  margin-right: 12px;
+  transition: background-color 0.15s ease;
+}
+
+body.admin-dark input[type="file"]::file-selector-button:hover {
+  background-color: #334155;
+}
+
+body.admin-dark .pagination .page-link {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.admin-dark .pagination .page-item.active .page-link {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+body.admin-dark .pagination .page-item.disabled .page-link {
+  background-color: #111827;
+  color: #475569;
+}
+
+body.admin-dark .border,
+body.admin-dark .border-top,
+body.admin-dark .border-bottom {
+  border-color: #1f2937 !important;
+}
+
+.extra-small {
+  font-size: 11.5px;
+}
+
+/* ==========================================================================
+   6. UNIFIED SEARCH INPUT GROUP (Liền mạch icon kính lúp + input + nút X)
+   ========================================================================== */
+.admin-search-group {
+  display: flex;
+  align-items: center;
+  background-color: var(--admin-card-bg);
+  border: 1.5px solid var(--admin-border);
+  border-radius: 10px;
+  padding: 2px 6px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-search-group:focus-within {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.18);
+}
+
+.admin-search-group .input-group-text {
+  background: transparent !important;
+  border: none !important;
+  color: var(--admin-muted) !important;
+  padding: 6px 8px 6px 10px;
+}
+
+.admin-search-group .form-control {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 8px;
+  font-size: 13.5px;
+}
+
+.admin-search-group .btn-clear-search {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--admin-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-search-group .btn-clear-search:hover {
+  background-color: rgba(148, 163, 184, 0.18);
+  color: var(--admin-text);
+}
+
+body.admin-dark .admin-search-group {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+
+body.admin-dark .admin-search-group:focus-within {
+  background-color: #131c31;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.22);
+}

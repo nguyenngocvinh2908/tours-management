@@ -1,0 +1,91 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{titlePage} | TourManagement Admin
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    link(rel="stylesheet" href="/admin/css/admin.css")
+    block head
+
+  body.admin-body
+    .admin-wrapper
+      include ../partials/sider.pug
+
+      .admin-main
+        header.admin-topbar
+          .d-flex.align-items-center.gap-3
+            button.btn.btn-light.btn-sm#btnToggleSidebar(type="button")
+              i.fa-solid.fa-bars
+            span.fw-semibold.text-muted.small.d-none.d-md-inline= titlePage
+
+          .d-flex.align-items-center.gap-2.gap-md-3
+            button.btn.btn-light.btn-sm.rounded-circle#btnAdminTheme(
+              type="button"
+              title="Toggle Dark / Light Mode"
+              style="width: 34px; height: 34px;"
+            )
+              i.fa-solid.fa-moon#adminThemeIcon
+
+            a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href="/" target="_blank")
+              i.fa-solid.fa-arrow-up-right-from-square.me-1
+              | View Site
+
+            .dropdown
+              button.btn.btn-light.btn-sm.rounded-pill.d-flex.align-items-center.gap-2.px-3.dropdown-toggle(
+                type="button"
+                data-bs-toggle="dropdown"
+              )
+                img.rounded-circle(
+                  src=(adminUser && adminUser.avatar ? adminUser.avatar : '/uploads/default-avatar.png')
+                  alt="Admin"
+                  style="width: 26px; height: 26px; object-fit: cover;"
+                )
+                span.small.fw-semibold #{adminUser ? adminUser.fullName : 'Admin'}
+              ul.dropdown-menu.dropdown-menu-end.shadow-sm
+                li
+                  a.dropdown-item.small(href=`${prefixAdmin}/profile`)
+                    i.fa-regular.fa-user.me-2
+                    | My Profile
+                li
+                  hr.dropdown-divider
+                li
+                  a.dropdown-item.small.text-danger(href=`${prefixAdmin}/auth/logout`)
+                    i.fa-solid.fa-right-from-bracket.me-2
+                    | Sign Out
+
+        main.admin-content
+          block main
+
+    .modal.fade#shortcutsHelpModal(tabindex="-1" aria-hidden="true")
+      .modal-dialog.modal-dialog-centered
+        .modal-content
+          .modal-header
+            h5.modal-title.fw-bold
+              i.fa-regular.fa-keyboard.me-2.text-primary
+              | Keyboard Shortcuts (CRUD)
+            button.btn-close(type="button" data-bs-dismiss="modal")
+          .modal-body
+            .d-flex.flex-column.gap-2.small
+              .d-flex.justify-content-between.py-1.border-bottom
+                span Create New Record
+                kbd Alt + N
+              .d-flex.justify-content-between.py-1.border-bottom
+                span Save / Submit Form
+                kbd Alt + S
+              .d-flex.justify-content-between.py-1.border-bottom
+                span Focus Search Input
+                kbd Alt + F
+              .d-flex.justify-content-between.py-1.border-bottom
+                span Delete Selected Rows
+                kbd Alt + D
+              .d-flex.justify-content-between.py-1
+                span Toggle Shortcuts Help
+                kbd Alt + H
+
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js")
+    script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+    script(src="/admin/js/alert.js")
+    script(src="/admin/js/data-grid.js")
+    block script

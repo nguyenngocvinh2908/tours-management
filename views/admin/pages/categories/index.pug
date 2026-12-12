@@ -1,0 +1,126 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/categories.css")
+
+block main  - const canCreate = (userPermissions || []).includes('categories_create')
+  - const canEdit = (userPermissions || []).includes('categories_edit')
+  - const canDelete = (userPermissions || []).includes('categories_delete')
+  - const currentStatus = statusFilter || 'all'
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `status=${currentStatus}&limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+  -
+    const categoryColumns = [
+      { key: 'slug', label: 'Slug' },
+      { key: 'toursCount', label: 'Tours Count' },
+      { key: 'position', label: 'Position' },
+      { key: 'status', label: 'Status' }
+    ]
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Categories Management
+      p.text-muted.small.mb-0 Organize tour destinations and travel categories.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#importCategoriesModal"
+        )
+          i.fa-solid.fa-file-import.me-1
+          | Import
+
+      +gridExportDropdown('btn-export-categories')
+      +gridColumnsDropdown('categories', categoryColumns)
+
+      if canCreate
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(
+          href=`${prefixAdmin}/categories/create`
+          data-shortcut="create"
+        )
+          i.fa-solid.fa-plus.me-1
+          | Add Category (Alt+N)
+
+  +gridFilterBar(
+    `${prefixAdmin}/categories`,
+    'Search category name or description... (Alt+F)',
+    searchKeyword,
+    currentStatus,
+    limitItems,
+    `${prefixAdmin}/categories`
+  )
+
+  +gridBulkBar('categor(y/ies)', 'btn-bulk-category', canCreate, canEdit, canDelete)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            th(style="width: 42px;")
+              input.form-check-input(type="checkbox" name="checkall")
+            th Category
+            th(data-col="slug") Slug
+            th(data-col="toursCount") Tours
+            th(data-col="position") Position
+            th(data-col="status") Status
+            th.text-end Actions
+        tbody
+          if categories && categories.length > 0
+            each cat in categories
+              tr(data-row-id=cat.id)
+                td
+                  input.form-check-input(type="checkbox" name="id" value=cat.id)
+                td
+                  .d-flex.align-items-center.gap-3
+                    img.category-thumb-sm(
+                      src=(cat.image || '/images/default-tour.jpg')
+                      alt=cat.title
+                      onerror="this.src='/images/default-tour.jpg'"
+                    )
+                    div
+                      a.fw-bold.text-decoration-none.text-reset(href=`${prefixAdmin}/categories/detail/${cat.id}`)= cat.title
+                      .extra-small.text-muted.text-truncate(style="max-width: 260px;")= cat.description || 'No description'
+                td.font-monospace.small.text-muted(data-col="slug")= cat.slug
+                td(data-col="toursCount")
+                  span.badge.bg-primary-subtle.text-primary #{cat.toursCount || 0} tours
+                td.fw-semibold(data-col="position")= cat.position
+                td(data-col="status")
+                  if cat.status === 'active'
+                    span.status-pill.bg-success-subtle.text-success Active
+                  else
+                    span.status-pill.bg-secondary-subtle.text-secondary Inactive
+                td.text-end
+                  .btn-group.btn-group-sm
+                    a.btn.btn-outline-info(href=`${prefixAdmin}/categories/detail/${cat.id}` title="View Details")
+                      i.fa-regular.fa-eye
+                    if canEdit
+                      a.btn.btn-outline-primary(href=`${prefixAdmin}/categories/edit/${cat.id}` title="Edit Category")
+                        i.fa-regular.fa-pen-to-square
+                    if canCreate
+                      button.btn.btn-outline-secondary.btn-duplicate-category(type="button" data-id=cat.id title="Duplicate Category")
+                        i.fa-regular.fa-copy
+                    if canDelete
+                      button.btn.btn-outline-danger.btn-delete-category(type="button" data-id=cat.id data-title=cat.title title="Delete Category")
+                        i.fa-regular.fa-trash-can
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan="7") No categories found matching your criteria.
+
+    +gridPagination(pagination, `${prefixAdmin}/categories`, baseQuery)
+
+  if canCreate
+    +gridImportModal(
+      'importCategoriesModal',
+      'importCategoriesForm',
+      'Import Categories Data',
+      'title',
+      'description, image, position, status'
+    )
+
+block script
+  script(src="/admin/js/categories.js")

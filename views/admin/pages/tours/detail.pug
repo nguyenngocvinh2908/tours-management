@@ -1,0 +1,166 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/tours.css")
+
+block main
+  - const canCreate = (userPermissions || []).includes('tours_create')
+  - const canEdit = (userPermissions || []).includes('tours_edit')
+  - const canDelete = (userPermissions || []).includes('tours_delete')
+  - const fallbackImg = "https://placehold.co/800x500/1e293b/94a3b8?text=No+Tour+Image"
+  - const galleryImages = (tour.imagesList && tour.imagesList.length > 0) ? tour.imagesList : [fallbackImg]
+  - const finalPrice = Math.round((tour.price || 0) * (1 - (tour.discount || 0) / 100))
+
+  //- HEADER TRANG CHI TIẾT
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      .d-flex.align-items-center.gap-2.mb-2
+        span.badge.bg-primary-subtle.text-primary.font-monospace.px-2.py-1= tour.code
+        if tour.status === 'active'
+          span.status-pill.bg-success-subtle.text-success
+            i.fa-solid.fa-circle.me-1(style="font-size: 7px; vertical-align: middle;")
+            | Active
+        else
+          span.status-pill.bg-secondary-subtle.text-secondary
+            i.fa-solid.fa-circle.me-1(style="font-size: 7px; vertical-align: middle;")
+            | Inactive
+        span.small.text-muted.ms-1
+          i.fa-regular.fa-calendar.me-1
+          | Created #{moment(tour.createdAt).format('MMM DD, YYYY')}
+      h1.h4.fw-bold.mb-0= tour.title
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/tours`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to List
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3.btn-duplicate-tour(type="button" data-id=tour.id)
+          i.fa-regular.fa-copy.me-1
+          | Duplicate
+      if canDelete
+        button.btn.btn-outline-danger.btn-sm.rounded-pill.px-3.btn-delete-tour(
+          type="button"
+          data-id=tour.id
+          data-title=tour.title
+        )
+          i.fa-regular.fa-trash-can.me-1
+          | Delete
+      if canEdit
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/tours/edit/${tour.id}`)
+          i.fa-regular.fa-pen-to-square.me-1
+          | Edit Tour
+
+  //- KHỐI TRÊN: GALLERY ẢNH & THÔNG SỐ CHÍNH
+  .row.g-4.mb-4
+    //- CỘT TRÁI: THƯ VIỆN ẢNH TOUR
+    .col-lg-5
+      .admin-card.tour-detail-card.p-3.h-100.d-flex.flex-column.justify-content-between
+        .tour-main-img-wrap.mb-3
+          img.w-100#mainTourDetailImg(
+            src=galleryImages[0]
+            alt=tour.title
+            onerror=`this.onerror=null; this.src='${fallbackImg}'`
+          )
+          span.tour-img-count-badge
+            i.fa-regular.fa-images.me-1
+            | #{galleryImages.length} #{galleryImages.length > 1 ? 'photos' : 'photo'}
+
+        if galleryImages.length > 1
+          .d-flex.align-items-center.flex-wrap.gap-2.pt-1
+            each imgUrl, idx in galleryImages
+              img(
+                src=imgUrl
+                alt=`Thumbnail ${idx + 1}`
+                class=['tour-detail-thumb', idx === 0 ? 'active' : '']
+                onerror=`this.onerror=null; this.src='${fallbackImg}'`
+              )
+        else
+          .small.text-muted.pt-1
+            i.fa-solid.fa-circle-info.me-1
+            | Cover image preview (add more URLs in Edit Tour to build a gallery).
+
+    //- CỘT PHẢI: THÔNG SỐ CHÍNH
+    .col-lg-7
+      .admin-card.tour-detail-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.letter-spacing-1.mb-3 Tour Specifications
+
+        //- 3 THẺ CHỈ SỐ ĐỒNG BỘ DARK MODE
+        .row.g-3.mb-4
+          .col-sm-4
+            .tour-stat-box.stat-price
+              .tour-stat-label BASE PRICE
+              .tour-stat-value.text-primary $#{(tour.price || 0).toLocaleString('en-US')}
+              if tour.discount > 0
+                .tour-stat-sub Final: $#{finalPrice.toLocaleString('en-US')}
+          .col-sm-4
+            .tour-stat-box.stat-discount
+              .tour-stat-label DISCOUNT
+              .tour-stat-value.text-danger #{tour.discount || 0}%
+              .tour-stat-sub= tour.discount > 0 ? 'Promotional rate' : 'Standard rate'
+          .col-sm-4
+            .tour-stat-box.stat-stock
+              .tour-stat-label AVAILABLE STOCK
+              .tour-stat-value #{tour.stock || 0} slots
+              .tour-stat-sub= tour.stock > 0 ? 'Ready for booking' : 'Sold out'
+
+        //- BẢNG THÔNG TIN SẠCH GỌN (KHÔNG HIỆN N/A RÁC)
+        .table-responsive
+          table.table.tour-spec-table.align-middle.mb-0
+            tbody
+              tr
+                th Category
+                td
+                  span.badge.bg-primary-subtle.text-primary.px-2.py-1= tour.categoryTitle || 'Uncategorized'
+              tr
+                th Departure Date
+                td
+                  if tour.timeStart
+                    i.fa-regular.fa-calendar-check.text-success.me-2
+                    span.fw-medium= moment(tour.timeStart).format('MMM DD, YYYY • HH:mm')
+                  else
+                    span.text-muted Flexible schedule
+              if tour.duration
+                tr
+                  th Duration
+                  td= tour.duration
+              if tour.departure
+                tr
+                  th Departure Point
+                  td= tour.departure
+              if tour.destination
+                tr
+                  th Destination
+                  td= tour.destination
+              if tour.transportation
+                tr
+                  th Transportation
+                  td= tour.transportation
+              tr
+                th URL Slug
+                td
+                  code.small.text-info= tour.slug
+              tr
+                th Display Position
+                td
+                  span.badge.bg-secondary-subtle.text-secondary ##{tour.position || 0}
+
+  //- KHỐI DƯỚI: MÔ TẢ & LỊCH TRÌNH CHI TIẾT
+  .row.g-4
+    .col-lg-6
+      .admin-card.tour-detail-card.p-4.h-100
+        .d-flex.align-items-center.gap-2.mb-3
+          span.tour-section-icon.bg-primary-subtle.text-primary
+            i.fa-solid.fa-compass
+          h2.h6.fw-bold.text-uppercase.text-muted.mb-0 Tour Overview / Information
+        .tour-rich-content.small.lh-lg!= tour.information || '<span class="text-muted">No overview description provided.</span>'
+
+    .col-lg-6
+      .admin-card.tour-detail-card.p-4.h-100
+        .d-flex.align-items-center.gap-2.mb-3
+          span.tour-section-icon.bg-success-subtle.text-success
+            i.fa-solid.fa-route
+          h2.h6.fw-bold.text-uppercase.text-muted.mb-0 Detailed Schedule
+        .tour-rich-content.small.lh-lg!= tour.schedule || '<span class="text-muted">No schedule details provided.</span>'
+
+block script
+  script(src="/admin/js/tours.js")

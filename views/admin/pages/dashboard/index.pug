@@ -1,0 +1,159 @@
+extends ../../layouts/default.pug
+
+block main  - const canViewTours = (userPermissions || []).includes('tours_view')
+  - const canCreateTours = (userPermissions || []).includes('tours_create')
+  - const canViewOrders = (userPermissions || []).includes('orders_view')
+  - const canViewVouchers = (userPermissions || []).includes('vouchers_view')
+  - const canCreateVouchers = (userPermissions || []).includes('vouchers_create')
+  - const canViewUsers = (userPermissions || []).includes('users_view')
+
+  //- BANNER CHÀO MỪNG & THAO TÁC NHANH THEO QUYỀN
+  .admin-card.p-4.mb-4
+    .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
+      div
+        .extra-small.text-uppercase.fw-bold.text-primary.mb-1 Welcome Back
+        h1.h4.fw-bold.mb-1 Hello, #{adminUser ? adminUser.fullName : 'Administrator'}!
+        p.text-muted.small.mb-0
+          | Role: 
+          span.fw-semibold.text-uppercase= adminUser ? adminUser.role : 'admin'
+          if adminUser && adminUser.roleInfo
+            |  • Access Group: 
+            span.text-primary.fw-semibold= adminUser.roleInfo.title
+
+      .d-flex.flex-wrap.gap-2
+        if canCreateTours
+          a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/tours/create`)
+            i.fa-solid.fa-plus.me-1
+            | New Tour
+        if canViewOrders
+          a.btn.btn-outline-primary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/orders?status=initial`)
+            i.fa-solid.fa-clock.me-1
+            | Pending Orders (#{stats.pendingOrders})
+        if canCreateVouchers
+          a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/vouchers/create`)
+            i.fa-solid.fa-ticket.me-1
+            | New Voucher
+
+  //- 4 THẺ KPI TỔNG QUAN
+  .row.g-3.mb-4
+    if canViewOrders
+      .col-sm-6.col-xl-3
+        .admin-card.p-3.h-100
+          .d-flex.align-items-center.justify-content-between.mb-2
+            span.extra-small.fw-bold.text-uppercase.text-muted Paid Revenue
+            span.badge.bg-success-subtle.text-success
+              i.fa-solid.fa-dollar-sign
+          .h3.fw-bold.text-primary.mb-1 $#{(stats.totalRevenue || 0).toLocaleString('en-US')}
+          .extra-small.text-muted
+            | #{stats.confirmedOrders} confirmed / #{stats.totalOrders} total bookings
+
+    if canViewTours
+      .col-sm-6.col-xl-3
+        .admin-card.p-3.h-100
+          .d-flex.align-items-center.justify-content-between.mb-2
+            span.extra-small.fw-bold.text-uppercase.text-muted Tour Packages
+            span.badge.bg-primary-subtle.text-primary
+              i.fa-solid.fa-map-location-dot
+          .h3.fw-bold.mb-1 #{stats.activeTours} / #{stats.totalTours}
+          .extra-small.text-muted
+            | Active tours across #{stats.totalCategories} categories
+
+    if canViewVouchers
+      .col-sm-6.col-xl-3
+        .admin-card.p-3.h-100
+          .d-flex.align-items-center.justify-content-between.mb-2
+            span.extra-small.fw-bold.text-uppercase.text-muted Active Vouchers
+            span.badge.bg-info-subtle.text-info
+              i.fa-solid.fa-ticket
+          .h3.fw-bold.mb-1= stats.activeVouchers
+          .extra-small.text-muted
+            | Available promo codes with remaining stock
+
+    if canViewUsers
+      .col-sm-6.col-xl-3
+        .admin-card.p-3.h-100
+          .d-flex.align-items-center.justify-content-between.mb-2
+            span.extra-small.fw-bold.text-uppercase.text-muted Accounts
+            span.badge.bg-warning-subtle.text-warning-emphasis
+              i.fa-solid.fa-users
+          .h3.fw-bold.mb-1= stats.totalCustomers
+          .extra-small.text-muted
+            | Registered clients • #{stats.totalStaff} admin/staff
+
+  //- BẢNG DỮ LIỆU THỰC TẾ: ĐƠN HÀNG MỚI NHẤT & TOUR SẮP HẾT CHỖ
+  .row.g-4
+    if canViewOrders
+      div(class=(canViewTours ? 'col-lg-7' : 'col-12'))
+        .admin-card.h-100
+          .admin-card-header.d-flex.align-items-center.justify-content-between
+            h2.h6.fw-bold.mb-0 Recent Bookings
+            a.small.text-decoration-none.fw-semibold(href=`${prefixAdmin}/orders`) View All
+          .table-responsive
+            table.table.table-hover.align-middle.mb-0
+              thead
+                tr
+                  th Code
+                  th Customer
+                  th Total ($)
+                  th Payment
+                  th Status
+              tbody
+                if recentOrders && recentOrders.length > 0
+                  each ord in recentOrders
+                    tr
+                      td
+                        a.font-monospace.fw-bold.text-primary.text-decoration-none(href=`${prefixAdmin}/orders/detail/${ord.id}`) ##{ord.code}
+                      td
+                        .fw-semibold.small= ord.fullName
+                        .extra-small.text-muted= ord.phone
+                      td.fw-bold.small $#{(ord.totalPrice || 0).toLocaleString('en-US')}
+                      td
+                        if ord.paymentStatus === 'paid'
+                          span.status-pill.bg-success-subtle.text-success Paid
+                        else
+                          span.status-pill.bg-warning-subtle.text-warning-emphasis Unpaid
+                      td
+                        if ord.status === 'confirmed'
+                          span.status-pill.bg-success-subtle.text-success Confirmed
+                        else if ord.status === 'cancelled'
+                          span.status-pill.bg-danger-subtle.text-danger Cancelled
+                        else
+                          span.status-pill.bg-primary-subtle.text-primary Pending
+                else
+                  tr
+                    td.text-center.py-4.text-muted.small(colspan="5") No bookings recorded yet.
+
+    if canViewTours
+      div(class=(canViewOrders ? 'col-lg-5' : 'col-12'))
+        .admin-card.h-100
+          .admin-card-header.d-flex.align-items-center.justify-content-between
+            h2.h6.fw-bold.mb-0 Low Stock Tours (≤ 5 slots)
+            a.small.text-decoration-none.fw-semibold(href=`${prefixAdmin}/tours`) Manage Tours
+          .table-responsive
+            table.table.table-hover.align-middle.mb-0
+              thead
+                tr
+                  th Tour Package
+                  th.text-end Stock
+              tbody
+                if lowStockTours && lowStockTours.length > 0
+                  each t in lowStockTours
+                    tr
+                      td
+                        .d-flex.align-items-center.gap-2
+                          img(
+                            src=t.thumbnail
+                            alt=t.title
+                            style="width: 44px; height: 34px; object-fit: cover; border-radius: 6px;"
+                          )
+                          div
+                            a.fw-semibold.small.text-decoration-none.text-reset(href=`${prefixAdmin}/tours/edit/${t.id}`)= t.title
+                            .extra-small.text-muted.font-monospace= t.code
+                      td.text-end
+                        if t.stock <= 0
+                          span.badge.bg-danger-subtle.text-danger Sold Out
+                        else
+                          span.badge.bg-warning-subtle.text-warning-emphasis #{t.stock} left
+                else
+                  tr
+                    td.text-center.py-4.text-muted.small(colspan="2") All active tours have healthy stock levels.

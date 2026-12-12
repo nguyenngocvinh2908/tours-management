@@ -1,0 +1,25 @@
+/* ==========================================================================
+   USERS & ROLES MODULE STYLES (views/admin/pages/users/* & roles/*)
+   ========================================================================== */
+.user-avatar-sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--admin-border);
+  flex-shrink: 0;
+}
+
+.user-avatar-lg {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--admin-primary);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.perm-module-header td {
+  background-color: var(--admin-card-header) !important;
+  letter-spacing: 0.4px;
+}

@@ -64,7 +64,8 @@ export const index = async (req: Request, res: Response) => {
       pageTitle: 'Travel Categories - Browse By Destination & Theme',
       categories,
       totalCategories: categories.length,
-      keyword
+      keyword,
+      currentPath: '/categories'
     })
   } catch (error) {
     console.error('Categories Page Error:', error)
@@ -73,7 +74,8 @@ export const index = async (req: Request, res: Response) => {
       pageTitle: 'Travel Categories',
       categories: [],
       totalCategories: 0,
-      keyword: ''
+      keyword: '',
+      currentPath: '/categories'
     })
   }
 }

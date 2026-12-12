@@ -1,0 +1,102 @@
+extends ../../layouts/default.pug
+include ../../mixins/data-grid.pug
+
+block main
+  - const canCreate = (userPermissions || []).includes('roles_create')
+  - const canEdit = (userPermissions || []).includes('roles_edit')
+  - const canDelete = (userPermissions || []).includes('roles_delete')
+  - const canPermissions = (userPermissions || []).includes('roles_permissions')
+  - const hasAnyAction = canPermissions || canEdit || canCreate || canDelete
+  - const searchKeyword = keyword || ''
+  - const limitItems = pagination ? pagination.limitItems : 10
+  - const baseQuery = `limit=${limitItems}${searchKeyword ? '&keyword=' + encodeURIComponent(searchKeyword) : ''}`
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      h1.h4.fw-bold.mb-1 Roles & Access Groups
+      p.text-muted.small.mb-0 Define staff role groups and configure module-level permissions.
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      if canPermissions
+        a.btn.btn-outline-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/roles/permissions`)
+          i.fa-solid.fa-shield-halved.me-1
+          | Permissions Matrix
+
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(
+          type="button"
+          data-bs-toggle="modal"
+          data-bs-target="#importRolesModal"
+        )
+          i.fa-solid.fa-file-import.me-1
+          | Import
+
+      +gridExportDropdown('btn-export-roles')
+
+      if canCreate
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(
+          href=`${prefixAdmin}/roles/create`
+          data-shortcut="create"
+        )
+          i.fa-solid.fa-plus.me-1
+          | Add Role (Alt+N)
+
+  .admin-card
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0(data-admin-grid)
+        thead
+          tr
+            if canDelete || canCreate
+              th(style="width: 42px;")
+                input.form-check-input(type="checkbox" name="checkall")
+            th Role Name
+            th Description
+            th Granted Permissions
+            th Assigned Users
+            if hasAnyAction
+              th.text-end Actions
+        tbody
+          if roles && roles.length > 0
+            each role in roles
+              tr(data-row-id=role.id)
+                if canDelete || canCreate
+                  td
+                    input.form-check-input(type="checkbox" name="id" value=role.id)
+                td.fw-bold= role.title
+                td.text-muted.small= role.description
+                td
+                  span.badge.bg-primary-subtle.text-primary #{role.permissionsCount || 0} permissions
+                td
+                  span.badge.bg-secondary-subtle.text-secondary #{role.usersCount || 0} accounts
+                if hasAnyAction
+                  td.text-end
+                    .btn-group.btn-group-sm
+                      if canPermissions
+                        a.btn.btn-outline-info(href=`${prefixAdmin}/roles/permissions` title="Configure Permissions")
+                          i.fa-solid.fa-shield-halved
+                      if canEdit
+                        a.btn.btn-outline-primary(href=`${prefixAdmin}/roles/edit/${role.id}` title="Edit Role")
+                          i.fa-regular.fa-pen-to-square
+                      if canCreate
+                        button.btn.btn-outline-secondary.btn-duplicate-role(type="button" data-id=role.id title="Duplicate Role")
+                          i.fa-regular.fa-copy
+                      if canDelete
+                        button.btn.btn-outline-danger.btn-delete-role(type="button" data-id=role.id data-title=role.title title="Delete Role")
+                          i.fa-regular.fa-trash-can
+          else
+            tr
+              td.text-center.py-5.text-muted(colspan="6") No roles found.
+
+    +gridPagination(pagination, `${prefixAdmin}/roles`, baseQuery)
+
+  if canCreate
+    +gridImportModal(
+      'importRolesModal',
+      'importRolesForm',
+      'Import Roles Data',
+      'title',
+      'description, permissions'
+    )
+
+block script
+  script(src="/admin/js/roles.js")

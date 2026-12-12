@@ -2,6 +2,7 @@ import express, { Express } from 'express'
 import sequelize from './config/database'
 import dotenv from 'dotenv'
 import clientRoutes from './routes/client'
+import adminRoutes from './routes/admin'
 import moment from 'moment'
 import methodOverride from 'method-override'
 import cookieParser from 'cookie-parser'
@@ -37,6 +38,7 @@ app.locals.moment = moment
 
 // Routes
 clientRoutes(app)
+adminRoutes(app)
 
 app.listen(port, () => {
   console.log(`App listenning on port ${port}`)

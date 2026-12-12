@@ -1,0 +1,82 @@
+aside.admin-sidebar#adminSidebar
+  - const perms = userPermissions || []
+  .sidebar-header
+    a.sidebar-brand(href=`${prefixAdmin}/dashboard`)
+      span.brand-icon
+        i.fa-solid.fa-paper-plane
+      span.brand-text TourAdmin
+
+  nav.sidebar-nav
+    if perms.includes('dashboard_view')
+      .nav-section-label MAIN MENU
+      a(
+        href=`${prefixAdmin}/dashboard`
+        class=['sidebar-link', currentPath.startsWith('/dashboard') ? 'active' : '']
+      )
+        i.fa-solid.fa-gauge-high
+        span Dashboard
+
+    if perms.includes('tours_view') || perms.includes('categories_view') || perms.includes('orders_view') || perms.includes('vouchers_view')
+      .nav-section-label MANAGEMENT
+
+      if perms.includes('tours_view')
+        a(
+          href=`${prefixAdmin}/tours`
+          class=['sidebar-link', currentPath.startsWith('/tours') ? 'active' : '']
+        )
+          i.fa-solid.fa-map-location-dot
+          span Tours
+
+      if perms.includes('categories_view')
+        a(
+          href=`${prefixAdmin}/categories`
+          class=['sidebar-link', currentPath.startsWith('/categories') ? 'active' : '']
+        )
+          i.fa-solid.fa-layer-group
+          span Categories
+
+      if perms.includes('orders_view')
+        a(
+          href=`${prefixAdmin}/orders`
+          class=['sidebar-link', currentPath.startsWith('/orders') ? 'active' : '']
+        )
+          i.fa-solid.fa-receipt
+          span Bookings / Orders
+
+      if perms.includes('vouchers_view')
+        a(
+          href=`${prefixAdmin}/vouchers`
+          class=['sidebar-link', currentPath.startsWith('/vouchers') ? 'active' : '']
+        )
+          i.fa-solid.fa-ticket
+          span Vouchers
+
+    if perms.includes('users_view') || perms.includes('roles_view') || perms.includes('roles_permissions')
+      .nav-section-label SYSTEM
+
+      if perms.includes('users_view')
+        a(
+          href=`${prefixAdmin}/users`
+          class=['sidebar-link', currentPath.startsWith('/users') ? 'active' : '']
+        )
+          i.fa-solid.fa-users
+          span Users & Accounts
+
+      if perms.includes('roles_view') || perms.includes('roles_permissions')
+        a(
+          href=`${prefixAdmin}/roles`
+          class=['sidebar-link', currentPath.startsWith('/roles') ? 'active' : '']
+        )
+          i.fa-solid.fa-shield-halved
+          span Roles & Permissions
+
+  .sidebar-footer
+    button.btn.btn-sm.btn-outline-secondary.w-100.text-start.d-flex.align-items-center.justify-content-between(
+      type="button"
+      data-bs-toggle="modal"
+      data-bs-target="#shortcutsHelpModal"
+    )
+      span
+        i.fa-regular.fa-keyboard.me-2
+        | Shortcuts
+      kbd.small Alt + H

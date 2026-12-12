@@ -1,0 +1,125 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/categories.css")
+
+block main
+  - const canCreate = (userPermissions || []).includes('categories_create')
+  - const canEdit = (userPermissions || []).includes('categories_edit')
+  - const canDelete = (userPermissions || []).includes('categories_delete')
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      .d-flex.align-items-center.gap-2.mb-1
+        span.badge.bg-primary-subtle.text-primary.font-monospace= category.slug
+        if category.status === 'active'
+          span.status-pill.bg-success-subtle.text-success Active
+        else
+          span.status-pill.bg-secondary-subtle.text-secondary Inactive
+      h1.h4.fw-bold.mb-0= category.title
+
+    .d-flex.flex-wrap.align-items-center.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/categories`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to List
+      if canCreate
+        button.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3.btn-duplicate-category(
+          type="button"
+          data-id=category.id
+        )
+          i.fa-regular.fa-copy.me-1
+          | Duplicate
+      if canDelete
+        button.btn.btn-outline-danger.btn-sm.rounded-pill.px-3.btn-delete-category(
+          type="button"
+          data-id=category.id
+          data-title=category.title
+        )
+          i.fa-regular.fa-trash-can.me-1
+          | Delete
+      if canEdit
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/categories/edit/${category.id}`)
+          i.fa-regular.fa-pen-to-square.me-1
+          | Edit Category
+
+  .row.g-4.mb-4
+    .col-lg-4
+      .admin-card.category-detail-card.p-3.h-100
+        .category-detail-img-wrap
+          img.w-100.rounded-3(
+            src=(category.image || '/images/default-tour.jpg')
+            alt=category.title
+            style="height: inherit; object-fit: cover;"
+            onerror="this.src='/images/default-tour.jpg'"
+          )
+
+    .col-lg-8
+      .admin-card.category-detail-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.mb-3 Category Information
+        .table-responsive
+          table.table.table-borderless.align-middle.mb-0
+            tbody
+              tr.border-bottom
+                th.ps-0(style="width: 170px;") Category Title
+                td.fw-bold= category.title
+              tr.border-bottom
+                th.ps-0 URL Slug
+                td.font-monospace.small= category.slug
+              tr.border-bottom
+                th.ps-0 Display Position
+                td.fw-semibold= category.position
+              tr.border-bottom
+                th.ps-0 Assigned Tours
+                td
+                  span.badge.bg-primary-subtle.text-primary #{tours ? tours.length : 0} tours
+              tr.border-bottom
+                th.ps-0 Description
+                td.small= category.description || 'No description provided.'
+              tr
+                th.ps-0 Created At
+                td.small.text-muted= moment(category.createdAt).format('MMM DD, YYYY HH:mm')
+
+  //- DANH SÁCH CÁC TOUR THUỘC DANH MỤC NÀY
+  .admin-card
+    .admin-card-header.d-flex.align-items-center.justify-content-between
+      h2.h6.fw-bold.mb-0 Tours in "#{category.title}" (#{tours ? tours.length : 0})
+      if (userPermissions || []).includes('tours_create')
+        a.btn.btn-outline-primary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/tours/create`)
+          i.fa-solid.fa-plus.me-1
+          | Add Tour
+
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0
+        thead
+          tr
+            th Tour Package
+            th Code
+            th Price ($)
+            th Stock
+            th Status
+            th.text-end Detail
+        tbody
+          if tours && tours.length > 0
+            each tour in tours
+              tr
+                td
+                  .d-flex.align-items-center.gap-3
+                    img.category-thumb-sm(src=tour.thumbnail alt=tour.title)
+                    .fw-bold= tour.title
+                td.font-monospace.small= tour.code
+                td.fw-bold.text-primary $#{(tour.price || 0).toLocaleString('en-US')}
+                td= tour.stock
+                td
+                  if tour.status === 'active'
+                    span.status-pill.bg-success-subtle.text-success Active
+                  else
+                    span.status-pill.bg-secondary-subtle.text-secondary Inactive
+                td.text-end
+                  a.btn.btn-outline-info.btn-sm(href=`${prefixAdmin}/tours/detail/${tour.id}`)
+                    i.fa-regular.fa-eye
+          else
+            tr
+              td.text-center.py-4.text-muted(colspan="6") No tours assigned to this category yet.
+
+block script
+  script(src="/admin/js/categories.js")

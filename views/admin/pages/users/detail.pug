@@ -1,0 +1,108 @@
+extends ../../layouts/default.pug
+
+block head
+  link(rel="stylesheet" href="/admin/css/users.css")
+
+block main
+  - const canEditUser = (userPermissions || []).includes('users_edit')
+  - const canViewOrders = (userPermissions || []).includes('orders_view')
+  - const isCurrentSuperAdmin = adminUser && adminUser.role === 'admin'
+  //- Không cho phép Staff bấm vào Edit Account nếu hồ sơ đang xem là của Super Admin
+  - const canManageTarget = user.role !== 'admin' || isCurrentSuperAdmin
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
+    div
+      .d-flex.align-items-center.gap-2.mb-1
+        span.badge.bg-primary-subtle.text-primary.font-monospace USER ##{user.id}
+        span.badge.bg-info-subtle.text-info.text-uppercase= user.role
+        if user.status === 'active'
+          span.status-pill.bg-success-subtle.text-success Active
+        else
+          span.status-pill.bg-secondary-subtle.text-secondary Locked
+      h1.h4.fw-bold.mb-0= user.fullName
+
+    .d-flex.gap-2
+      a.btn.btn-outline-secondary.btn-sm.rounded-pill.px-3(href=`${prefixAdmin}/users`)
+        i.fa-solid.fa-arrow-left.me-1
+        | Back to List
+      if canEditUser && canManageTarget
+        a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`${prefixAdmin}/users/edit/${user.id}`)
+          i.fa-regular.fa-pen-to-square.me-1
+          | Edit Account
+
+  .row.g-4.mb-4
+    .col-lg-4
+      .admin-card.p-4.text-center.h-100
+        img.user-avatar-lg.mx-auto.mb-3(
+          src=(user.avatar || '/uploads/default-avatar.png')
+          alt=user.fullName
+          onerror="this.src='/images/default-tour.jpg'"
+        )
+        h2.h5.fw-bold.mb-1= user.fullName
+        p.text-muted.small.mb-2= user.email
+        if user.roleInfo
+          span.badge.bg-primary-subtle.text-primary
+            i.fa-solid.fa-shield-halved.me-1
+            | #{user.roleInfo.title}
+
+    .col-lg-8
+      .admin-card.p-4.h-100
+        h2.h6.fw-bold.text-uppercase.text-muted.mb-3 Account Details
+        .table-responsive
+          table.table.table-borderless.align-middle.mb-0
+            tbody
+              tr.border-bottom
+                th.ps-0(style="width: 170px;") Phone Number
+                td.font-monospace= user.phone || 'Not provided'
+              tr.border-bottom
+                th.ps-0 Account Role
+                td.text-uppercase.fw-semibold= user.role
+              tr.border-bottom
+                th.ps-0 RBAC Group
+                td= user.roleInfo ? user.roleInfo.title : 'None (Default)'
+              tr.border-bottom
+                th.ps-0 Total Bookings
+                td
+                  span.badge.bg-primary-subtle.text-primary #{userOrders.length} orders
+              tr
+                th.ps-0 Registered At
+                td.small.text-muted= moment(user.createdAt).format('MMMM DD, YYYY HH:mm')
+
+  .admin-card
+    .admin-card-header
+      h2.h6.fw-bold.mb-0 Booking History (#{userOrders.length})
+    .table-responsive
+      table.table.table-hover.align-middle.mb-0
+        thead
+          tr
+            th Booking Code
+            th Total ($)
+            th Payment
+            th Status
+            th Date
+            if canViewOrders
+              th.text-end Detail
+        tbody
+          if userOrders && userOrders.length > 0
+            each ord in userOrders
+              tr
+                td.font-monospace.fw-bold.text-primary ##{ord.code}
+                td.fw-bold $#{(ord.totalPrice || 0).toLocaleString('en-US')}
+                td
+                  if ord.paymentStatus === 'paid'
+                    span.status-pill.bg-success-subtle.text-success Paid
+                  else
+                    span.status-pill.bg-warning-subtle.text-warning-emphasis Unpaid
+                td
+                  span.badge.bg-secondary-subtle.text-secondary.text-uppercase= ord.status
+                td.small.text-muted= moment(ord.createdAt).format('MMM DD, YYYY')
+                if canViewOrders
+                  td.text-end
+                    a.btn.btn-outline-info.btn-sm(href=`${prefixAdmin}/orders/detail/${ord.id}`)
+                      i.fa-regular.fa-eye
+          else
+            tr
+              td.text-center.py-4.text-muted(colspan=(canViewOrders ? "6" : "5")) No bookings associated with this account.
+
+block script
+  script(src="/admin/js/users.js")
