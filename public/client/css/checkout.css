@@ -149,13 +149,30 @@
 .checkout-item-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  width: 100%;
   padding: 12px 0;
   border-bottom: 1px solid var(--border-color);
 }
 
 .checkout-item-row:last-child {
   border-bottom: none;
+}
+
+.item-thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 68px;
+  height: 52px;
+}
+
+.item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 
 .item-qty-pill {
@@ -175,9 +192,24 @@
   justify-content: center;
 }
 
-.item-title,
-.item-price {
+.item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.item-title {
   color: var(--dark-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-price {
+  flex-shrink: 0;
+  color: var(--dark-heading);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .extra-small {
@@ -187,6 +219,7 @@
 .summary-breakdown {
   border-top: 1px solid var(--border-color);
   color: var(--dark-heading);
+  font-variant-numeric: tabular-nums;
 }
 
 .voucher-applied-tag {
@@ -212,6 +245,7 @@
   font-weight: 800;
   color: var(--primary-color);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================

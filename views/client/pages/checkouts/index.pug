@@ -133,19 +133,16 @@ block main
             .checkout-items.mb-3
               each item in cart.items
                 .checkout-item-row
-                  .position-relative.flex-shrink-0
-                    img.rounded-3.object-fit-cover(
+                  .item-thumb
+                    img(
                       src=(item.tour.images && item.tour.images.length > 0 ? item.tour.images[0] : '/images/default-tour.jpg')
                       alt=item.tour.title
-                      style="width: 68px; height: 52px;"
                     )
                     span.item-qty-pill #{item.quantity}
-                  .flex-grow-1.min-w-0
-                    .fw-semibold.text-truncate.small.item-title= item.tour.title
+                  .item-info
+                    .fw-semibold.small.item-title(title=item.tour.title)= item.tour.title
                     .text-muted.extra-small #{item.quantity} × $#{item.priceSpecial.toLocaleString('en-US')}
-                  .text-end.flex-shrink-0
-                    //- Thành tiền từng tour theo USD ($)
-                    .fw-bold.small.item-price $#{item.totalPrice.toLocaleString('en-US')}
+                  .fw-bold.small.item-price $#{item.totalPrice.toLocaleString('en-US')}
 
             //- Chi tiết tính tiền (USD)
             .summary-breakdown.pt-3
