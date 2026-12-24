@@ -2,28 +2,28 @@ extends ../../layouts/auth.pug
 
 block main
   .auth-header
-    h2.auth-title Create a new account
-    p.auth-subtitle Enter the information below to start the experience.
+    h2.auth-title #{t('auth_register.title')}
+    p.auth-subtitle #{t('auth_register.subtitle')}
 
   form#form-register.auth-form
     .form-group
-      label(for="fullName") FullName
-      input#fullName.form-control(type="text" name="fullName" placeholder="Nguyễn Văn A")
+      label(for="fullName") #{t('auth_register.full_name_label')}
+      input#fullName.form-control(type="text" name="fullName" placeholder=t('auth_register.full_name_placeholder'))
 
     .form-group
-      label(for="email") Email
-      input#email.form-control(type="email" name="email" placeholder="name@example.com")
+      label(for="email") #{t('auth_register.email_label')}
+      input#email.form-control(type="email" name="email" placeholder=t('auth_register.email_placeholder'))
 
     .form-group
-      label(for="phone") Phone
-      input#phone.form-control(type="tel" name="phone" placeholder="0987654321")
+      label(for="phone") #{t('auth_register.phone_label')}
+      input#phone.form-control(type="tel" name="phone" placeholder=t('auth_register.phone_placeholder'))
 
     .form-group
-      label(for="password") Password
-      input#password.form-control(type="password" name="password" placeholder="••••••••")
+      label(for="password") #{t('auth_register.password_label')}
+      input#password.form-control(type="password" name="password" placeholder=t('auth_register.password_placeholder'))
 
-    button.btn-submit(type="submit") Sign up
+    button.btn-submit(type="submit") #{t('auth_register.submit_btn')}
 
   .auth-footer
-    p Already have an account? 
-      a(href="/user/login") Log in here
+    p #{t('auth_register.has_account')} 
+      a(href="/user/login") #{t('auth_register.login_link')}

@@ -148,13 +148,25 @@ img {
   transition: var(--transition-smooth);
 }
 
+.main-header .navbar-collapse {
+  gap: 12px;
+}
+
+.main-header .navbar-nav {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
 .navbar-brand {
   font-weight: 800;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   color: var(--dark-heading);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-icon {
@@ -163,21 +175,26 @@ img {
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   color: #ffffff;
   border-radius: var(--radius-sm);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
+  flex-shrink: 0;
 }
 
 .nav-link {
   font-weight: 600;
   color: var(--body-text);
-  padding: 8px 16px !important;
+  padding: 8px 14px !important;
   border-radius: var(--radius-sm);
   transition: var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
-.nav-link:hover, 
+.nav-link:hover,
 .nav-link.active {
   color: var(--primary-color) !important;
   background-color: var(--primary-light);
@@ -186,8 +203,9 @@ img {
 /* Header Search Bar */
 .header-search-form {
   position: relative;
-  width: 100%;
-  max-width: 420px;
+  flex: 1 1 260px;
+  min-width: 220px;
+  max-width: 380px;
   margin: 0 auto;
 }
 
@@ -208,11 +226,13 @@ img {
   font-size: 0.95rem;
   margin-right: 10px;
   pointer-events: none;
+  flex-shrink: 0;
   transition: color 0.3s ease;
 }
 
 .search-input {
   width: 100%;
+  min-width: 0;
   border: none;
   background: transparent;
   outline: none;
@@ -231,13 +251,14 @@ img {
   color: #ffffff;
   border: none;
   border-radius: 40px;
-  padding: 8px 18px;
+  padding: 6px 12px;
   font-size: 0.875rem;
   font-weight: 600;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
 }
@@ -256,6 +277,22 @@ img {
 
 .search-input-group:focus-within .search-icon {
   color: var(--primary-color);
+}
+
+/* Cụm nút bên phải: Lang + Cart + Auth */
+.main-header .header-actions,
+.main-header .navbar-nav .btn,
+.main-header .dropdown-toggle,
+.main-header .btn-outline-custom,
+.main-header .btn-primary-custom {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.main-header .btn-outline-custom,
+.main-header .btn-primary-custom {
+  padding: 8px 14px;
+  font-size: 0.9rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -321,7 +358,29 @@ body.dark-mode .text-dark {
   color: var(--dark-heading) !important;
 }
 
-/* Responsive Search */
+/* Responsive Header & Search */
+@media (max-width: 1399.98px) {
+  .main-header .header-search-form {
+    max-width: 300px;
+  }
+
+  .main-header .nav-link {
+    padding: 8px 10px !important;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .main-header .header-search-form {
+    max-width: 100%;
+    margin: 12px 0;
+  }
+
+  .main-header .navbar-nav {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 576px) {
   .search-btn span {
     display: none;

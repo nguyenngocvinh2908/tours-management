@@ -11,9 +11,9 @@ block main
       nav(aria-label="breadcrumb")
         ol.breadcrumb.small.mb-0
           li.breadcrumb-item
-            a.text-decoration-none(href="/") Home
+            a.text-decoration-none(href="/") #{t('tour_detail.breadcrumb_home')}
           li.breadcrumb-item
-            a.text-decoration-none(href="/tours") All Tours
+            a.text-decoration-none(href="/tours") #{t('tour_detail.breadcrumb_all')}
           li.breadcrumb-item.active(aria-current="page")= tour.title
 
   //- MAIN DETAIL CONTENT
@@ -27,7 +27,7 @@ block main
             .detail-main-img-wrap
               img#mainTourImage(src=tour.thumbnail alt=tour.title)
               if tour.discount > 0
-                span.shared-badge-discount -#{tour.discount}% OFF
+                span.shared-badge-discount -#{tour.discount}% #{t('tour_detail.discount_suffix')}
               if tour.code
                 span.shared-badge-code
                   i.fa-solid.fa-hashtag.me-1
@@ -48,14 +48,14 @@ block main
             .d-flex.flex-wrap.align-items-center.gap-2.mb-2
               if tour.code
                 span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-1.fw-semibold
-                  | Code: #{tour.code}
+                  | #{t('tour_detail.code_prefix')}: #{tour.code}
               if tour.stock > 0
                 span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1.fw-semibold
                   i.fa-solid.fa-circle-check.me-1
-                  | #{tour.stock} Spots Available
+                  | #{tour.stock} #{t('tour_detail.spots_available_suffix')}
               else
                 span.badge.bg-danger-subtle.text-danger.rounded-pill.px-3.py-1.fw-semibold
-                  | Sold Out
+                  | #{t('tour_detail.sold_out')}
 
             h1.detail-title.mb-3= tour.title
 
@@ -65,24 +65,24 @@ block main
                   .highlight-icon
                     i.fa-regular.fa-calendar-check
                   div
-                    .highlight-label Departure Date
-                    .highlight-value #{tour.timeStartFormatted || 'Weekly Departures'}
+                    .highlight-label #{t('tour_detail.departure_label')}
+                    .highlight-value #{tour.timeStartFormatted || t('tour_detail.weekly_departures')}
 
               .col-sm-4
                 .highlight-item
                   .highlight-icon
                     i.fa-solid.fa-user-group
                   div
-                    .highlight-label Remaining Seats
-                    .highlight-value #{tour.stock} Guests
+                    .highlight-label #{t('tour_detail.remaining_seats_label')}
+                    .highlight-value #{tour.stock} #{t('tour_detail.guests_suffix')}
 
               .col-sm-4
                 .highlight-item
                   .highlight-icon
                     i.fa-solid.fa-shield-halved
                   div
-                    .highlight-label Confirmation
-                    .highlight-value Instant E-Ticket
+                    .highlight-label #{t('tour_detail.confirmation_label')}
+                    .highlight-value #{t('tour_detail.instant_e_ticket')}
 
           //- 3. NAVIGATION TABS: OVERVIEW & SCHEDULE
           .detail-card
@@ -96,7 +96,7 @@ block main
                   role="tab"
                 )
                   i.fa-solid.fa-circle-info.me-2
-                  | Tour Overview
+                  | #{t('tour_detail.tab_overview')}
 
               li.nav-item(role="presentation")
                 button.nav-link(
@@ -107,7 +107,7 @@ block main
                   role="tab"
                 )
                   i.fa-solid.fa-route.me-2
-                  | Detailed Itinerary
+                  | #{t('tour_detail.tab_schedule')}
 
             .tab-content(id="tourDetailTabContent")
               //- TAB 1: INFORMATION
@@ -115,38 +115,38 @@ block main
                 if tour.information
                   .detail-rich-content!= tour.information
                 else
-                  p.text-muted.mb-0 No overview description available for this tour yet.
+                  p.text-muted.mb-0 #{t('tour_detail.no_overview')}
 
               //- TAB 2: SCHEDULE
               .tab-pane.fade(id="schedule-pane" role="tabpanel")
                 if tour.schedule
                   .detail-rich-content!= tour.schedule
                 else
-                  p.text-muted.mb-0 Detailed day-by-day itinerary will be updated soon.
+                  p.text-muted.mb-0 #{t('tour_detail.no_schedule')}
 
         //- RIGHT COLUMN: STICKY BOOKING WIDGET
         .col-lg-4
           .booking-card
             .booking-price-header.pb-3.mb-3
-              span.text-muted.small.d-block.mb-1 Price per person
+              span.text-muted.small.d-block.mb-1 #{t('tour_detail.price_per_person')}
               .d-flex.align-items-baseline.gap-2.flex-wrap
                 span.booking-price-current $#{tour.priceNew.toLocaleString('en-US')}
                 if tour.discount > 0
                   span.booking-price-old $#{tour.price.toLocaleString('en-US')}
-                  span.badge.bg-danger-subtle.text-danger.rounded-pill Save #{tour.discount}%
+                  span.badge.bg-danger-subtle.text-danger.rounded-pill #{t('tour_detail.save_prefix')} #{tour.discount}%
 
             .booking-meta-list.mb-4
               .booking-meta-row
                 span.text-muted
                   i.fa-regular.fa-calendar.me-2.text-primary
-                  | Departure
-                strong #{tour.timeStartFormatted || 'Weekly'}
+                  | #{t('tour_detail.departure_short')}
+                strong #{tour.timeStartFormatted || t('tour_detail.weekly_short')}
 
               .booking-meta-row
                 span.text-muted
                   i.fa-solid.fa-users.me-2.text-primary
-                  | Availability
-                strong #{tour.stock > 0 ? `${tour.stock} spots left` : 'Full'}
+                  | #{t('tour_detail.availability_short')}
+                strong #{tour.stock > 0 ? `${tour.stock} ${t('tour_detail.spots_left_suffix')}` : t('tour_detail.full_short')}
 
             if tour.stock > 0
               form#form-add-to-cart(
@@ -156,9 +156,9 @@ block main
                 input(type="hidden" name="tourId" value=tour.id)
 
                 .mb-3
-                  label.form-label.small.fw-semibold(for="tourQuantity") Number of Travelers
+                  label.form-label.small.fw-semibold(for="tourQuantity") #{t('tour_detail.num_travelers')}
                   .quantity-stepper
-                    button#btnDecreaseQty.btn-qty(type="button" aria-label="Decrease quantity")
+                    button#btnDecreaseQty.btn-qty(type="button" aria-label=t('tour_detail.decrease_qty_aria'))
                       i.fa-solid.fa-minus
                     input#tourQuantity.qty-input(
                       type="number"
@@ -168,47 +168,47 @@ block main
                       max=tour.stock
                       readonly
                     )
-                    button#btnIncreaseQty.btn-qty(type="button" aria-label="Increase quantity")
+                    button#btnIncreaseQty.btn-qty(type="button" aria-label=t('tour_detail.increase_qty_aria'))
                       i.fa-solid.fa-plus
 
                 .booking-total-box.d-flex.align-items-center.justify-content-between.mb-4
-                  span.fw-semibold Total Amount
+                  span.fw-semibold #{t('tour_detail.total_amount')}
                   span#bookingTotalPrice.booking-total-price $#{tour.priceNew.toLocaleString('en-US')}
 
                 .d-grid.gap-2
                   button.btn.btn-primary.btn-lg.rounded-pill.fw-semibold(type="submit")
                     i.fa-solid.fa-cart-plus.me-2
-                    | Add to Cart
+                    | #{t('tour_detail.add_to_cart')}
                   a.btn.btn-outline-secondary.rounded-pill.fw-semibold(href="/cart")
                     i.fa-solid.fa-bag-shopping.me-2
-                    | View Cart
+                    | #{t('tour_detail.view_cart')}
             else
               .alert.alert-warning.small.mb-3
                 i.fa-solid.fa-circle-exclamation.me-2
-                | This departure is currently fully booked.
+                | #{t('tour_detail.fully_booked_alert')}
               a.btn.btn-primary.w-100.rounded-pill.fw-semibold(href="/tours")
-                | Browse Other Tours
+                | #{t('tour_detail.browse_other_tours')}
 
             .booking-guarantees.mt-4.pt-3
               .guarantee-item
                 i.fa-solid.fa-check.text-success
-                span Free cancellation up to 48h before departure
+                span #{t('tour_detail.guarantee_cancel')}
               .guarantee-item
                 i.fa-solid.fa-check.text-success
-                span Instant booking confirmation
+                span #{t('tour_detail.guarantee_confirm')}
               .guarantee-item
                 i.fa-solid.fa-check.text-success
-                span 24/7 dedicated customer support
+                span #{t('tour_detail.guarantee_support')}
 
       //- RELATED TOURS SECTION
       if relatedTours && relatedTours.length > 0
         .related-tours-wrap.mt-5.pt-5
           .d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
             div
-              span.section-eyebrow Keep Exploring
-              h3.section-title.mb-0 You Might Also Like
+              span.section-eyebrow #{t('tour_detail.related_eyebrow')}
+              h3.section-title.mb-0 #{t('tour_detail.related_title')}
             a.btn-link-arrow(href="/tours")
-              span View All Tours
+              span #{t('tour_detail.related_view_all')}
               i.fa-solid.fa-arrow-right.ms-2
 
           .row.g-4

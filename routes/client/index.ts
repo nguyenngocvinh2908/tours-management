@@ -7,15 +7,20 @@ import { CheckoutRouter } from './checkout'
 import { UserRouter } from './user'
 import { HomeRouter } from './home'
 import { chatbotRoutes } from "./chatbot"
+import { LangRouter } from './lang'
 
 import { cartId } from '../../middlewares/client/cart'
 import * as auth from '../../middlewares/client/auth'
-
+import { i18nMiddleware } from '../../middlewares/client/i18n'
 
 const clientRoutes = (app: Express) => {
+  app.use(i18nMiddleware)
+
   app.use(cartId)
 
   app.use(auth.infoUser)
+
+  app.use('/lang', LangRouter)
 
   app.use('/', HomeRouter)
 

@@ -14,31 +14,31 @@ block main
         .col-lg-7
           .hero-pill.mb-3
             i.fa-solid.fa-compass.me-2
-            span Curated Travel Experiences
+            span #{t('home.hero_pill')}
           h1.hero-heading.mb-3
-            | Discover Places That Stay With You Forever
+            | #{t('home.hero_title')}
           p.hero-desc.mb-4
-            | Explore handpicked itineraries, transparent pricing, and seamless booking designed for modern travelers.
+            | #{t('home.hero_desc')}
           .d-flex.flex-wrap.gap-3
             a.btn.btn-primary.btn-lg.rounded-pill.px-4.fw-semibold(href="/tours")
-              | Explore All Tours
+              | #{t('home.hero_btn_explore')}
               i.fa-solid.fa-arrow-right.ms-2
             a.btn.btn-outline-light.btn-lg.rounded-pill.px-4.fw-semibold(href="#hot-deals")
-              | View Hot Deals
+              | #{t('home.hero_btn_deals')}
 
           //- Trust Metrics Bar
           .hero-stats.mt-5.pt-4
             .hero-stat-item
               .hero-stat-value 50+
-              .hero-stat-label Destinations
+              .hero-stat-label #{t('home.stat_destinations')}
             .hero-stat-divider
             .hero-stat-item
               .hero-stat-value 12K+
-              .hero-stat-label Happy Travelers
+              .hero-stat-label #{t('home.stat_travelers')}
             .hero-stat-divider
             .hero-stat-item
               .hero-stat-value 4.9/5
-              .hero-stat-label Average Rating
+              .hero-stat-label #{t('home.stat_rating')}
 
   //- 2. CATEGORIES SECTION (Synced with Category List Theme)
   if categories && categories.length > 0
@@ -46,10 +46,10 @@ block main
       .container
         .section-header.d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
           div
-            span.section-eyebrow Browse By Theme
-            h2.section-title.mb-0 Popular Categories
+            span.section-eyebrow #{t('home.cat_eyebrow')}
+            h2.section-title.mb-0 #{t('home.cat_title')}
           a.btn-link-arrow(href="/categories")
-            span All Categories
+            span #{t('home.cat_view_all')}
             i.fa-solid.fa-arrow-right.ms-2
 
         .row.g-4
@@ -75,10 +75,10 @@ block main
           div
             span.section-eyebrow.text-danger
               i.fa-solid.fa-fire.me-1
-              | Limited-Time Offers
-            h2.section-title.mb-0 Hot Deals & Discounts
+              | #{t('home.deals_eyebrow')}
+            h2.section-title.mb-0 #{t('home.deals_title')}
           a.btn-link-arrow(href="/tours?discount=true")
-            span View All Deals
+            span #{t('home.deals_view_all')}
             i.fa-solid.fa-arrow-right.ms-2
 
         .row.g-4
@@ -91,10 +91,10 @@ block main
     .container
       .section-header.d-flex.flex-wrap.align-items-end.justify-content-between.gap-3.mb-4
         div
-          span.section-eyebrow Handpicked Journeys
-          h2.section-title.mb-0 Featured Tours
+          span.section-eyebrow #{t('home.featured_eyebrow')}
+          h2.section-title.mb-0 #{t('home.featured_title')}
         a.btn-link-arrow(href="/tours")
-          span Explore All Tours
+          span #{t('home.featured_view_all')}
           i.fa-solid.fa-arrow-right.ms-2
 
       if featuredTours && featuredTours.length > 0
@@ -105,45 +105,45 @@ block main
       else
         .empty-state-card.text-center.py-5
           i.fa-regular.fa-compass.fs-1.mb-3.d-block.text-muted
-          h5.fw-semibold.mb-1 No Tours Available Yet
-          p.text-muted.small.mb-0 Please check back later for newly added itineraries.
+          h5.fw-semibold.mb-1 #{t('home.empty_title')}
+          p.text-muted.small.mb-0 #{t('home.empty_desc')}
 
   //- 5. WHY CHOOSE US (Value Proposition)
   section.home-section.home-section-alt
     .container
       .text-center.mb-5
-        span.section-eyebrow Our Commitment
-        h2.section-title.mb-2 Why Travel With Us
+        span.section-eyebrow #{t('home.why_eyebrow')}
+        h2.section-title.mb-2 #{t('home.why_title')}
         p.text-muted.mx-auto(style="max-width: 560px;")
-          | Everything you need for a worry-free journey, from transparent pricing to dedicated on-trip assistance.
+          | #{t('home.why_desc')}
 
       .row.g-4
         .col-md-6.col-lg-3
           .value-card.h-100
             .value-icon
               i.fa-solid.fa-tags
-            h5.value-title Best Price Guarantee
-            p.value-text Clear upfront pricing with zero hidden charges and exclusive seasonal discounts.
+            h5.value-title #{t('home.val_1_title')}
+            p.value-text #{t('home.val_1_desc')}
 
         .col-md-6.col-lg-3
           .value-card.h-100
             .value-icon
               i.fa-solid.fa-headset
-            h5.value-title 24/7 Travel Support
-            p.value-text Dedicated specialists ready to assist you before, during, and after your trip.
+            h5.value-title #{t('home.val_2_title')}
+            p.value-text #{t('home.val_2_desc')}
 
         .col-md-6.col-lg-3
           .value-card.h-100
             .value-icon
               i.fa-solid.fa-bolt
-            h5.value-title Instant Confirmation
-            p.value-text Reserve your seats in seconds with immediate e-ticket delivery.
+            h5.value-title #{t('home.val_3_title')}
+            p.value-text #{t('home.val_3_desc')}
 
         .col-md-6.col-lg-3
           .value-card.h-100
             .value-icon
               i.fa-solid.fa-route
-            h5.value-title Curated Itineraries
-            p.value-text Balanced schedules blending iconic landmarks with authentic local experiences.
+            h5.value-title #{t('home.val_4_title')}
+            p.value-text #{t('home.val_4_desc')}
 
 block script

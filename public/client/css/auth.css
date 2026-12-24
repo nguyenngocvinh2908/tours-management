@@ -91,6 +91,24 @@ body {
   color: #64748b;
 }
 
+.auth-extra {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  margin-bottom: 16px;
+
+  a {
+    font-size: 13px;
+    color: #4b5563;
+    text-decoration: none;
+
+    &:hover {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+  }
+}
+
 /* Elements */
 .auth-form .form-group {
   margin-bottom: 20px;

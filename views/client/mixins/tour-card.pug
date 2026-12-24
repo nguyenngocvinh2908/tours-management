@@ -16,10 +16,10 @@ mixin tourCard(tour)
       .shared-tour-meta
         span
           i.fa-regular.fa-calendar.me-1
-          | #{tour.timeStartFormatted || 'Weekly'}
+          | #{tour.timeStartFormatted || t('tour_card.weekly')}
         span(class=(tour.stock > 0 ? '' : 'text-danger fw-semibold'))
           i.fa-solid.fa-user-group.me-1
-          | #{tour.stock > 0 ? `${tour.stock} left` : 'Sold Out'}
+          | #{tour.stock > 0 ? `${tour.stock} ${t('tour_card.seats_left_suffix')}` : t('tour_card.sold_out')}
 
       h5.shared-tour-title
         a(href=`/tours/detail/${tour.slug}` title=tour.title)= tour.title
@@ -33,10 +33,10 @@ mixin tourCard(tour)
         if tour.stock > 0
           a.btn.btn-primary.btn-sm.rounded-pill.px-3(
             href=`/tours/detail/${tour.slug}`
-            title="View tour details & book"
+            title=t('tour_card.book_title')
           )
-            | Book
+            | #{t('tour_card.book_btn')}
             i.fa-solid.fa-arrow-right.ms-1
         else
           button.btn.btn-secondary.btn-sm.rounded-pill.px-3(type="button" disabled)
-            | Full
+            | #{t('tour_card.full_btn')}

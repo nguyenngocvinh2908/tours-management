@@ -12,21 +12,21 @@ block main
           nav(aria-label="breadcrumb")
             ol.breadcrumb.small.mb-1
               li.breadcrumb-item
-                a.text-decoration-none(href="/") Home
+                a.text-decoration-none(href="/") #{t('checkout.breadcrumb_home')}
               li.breadcrumb-item
-                a.text-decoration-none(href="/cart") Cart
-              li.breadcrumb-item.active(aria-current="page") Checkout
-          h1.h3.fw-bold.mb-0 Complete Your Booking
+                a.text-decoration-none(href="/cart") #{t('checkout.breadcrumb_cart')}
+              li.breadcrumb-item.active(aria-current="page") #{t('checkout.breadcrumb_checkout')}
+          h1.h3.fw-bold.mb-0 #{t('checkout.page_title')}
 
         //- Thanh tiến trình 3 bước gọn gàng
         .checkout-steps.d-flex.align-items-center.gap-2.small
           span.step-item.completed
             i.fa-solid.fa-check.me-1
-            | 1. Cart
+            | #{t('checkout.step_cart')}
           i.fa-solid.fa-chevron-right.text-muted.opacity-50
-          span.step-item.active 2. Details & Payment
+          span.step-item.active #{t('checkout.step_details')}
           i.fa-solid.fa-chevron-right.text-muted.opacity-50
-          span.step-item 3. Confirmation
+          span.step-item #{t('checkout.step_confirm')}
 
   .container.py-4.py-lg-5
     form#formCheckout(action="/checkout/order" method="POST")
@@ -36,63 +36,63 @@ block main
           //- Khối 1: Thông tin hành khách
           .checkout-panel.mb-4
             .panel-header.mb-4
-              h5.fw-bold.mb-1 Traveler Contact Details
-              p.text-muted.small.mb-0 We will send your e-ticket and booking confirmation to this email.
+              h5.fw-bold.mb-1 #{t('checkout.contact_title')}
+              p.text-muted.small.mb-0 #{t('checkout.contact_desc')}
 
             .row.g-3
               .col-12
                 label.form-label.small.fw-semibold(for="fullName")
-                  | Full Name 
+                  | #{t('checkout.full_name')} 
                   span.text-danger *
                 input.form-control.checkout-input#fullName(
                   type="text"
                   name="fullName"
-                  placeholder="Enter your full name"
+                  placeholder=t('checkout.full_name_placeholder')
                 )
 
               .col-md-6
                 label.form-label.small.fw-semibold(for="phone")
-                  | Phone Number 
+                  | #{t('checkout.phone')} 
                   span.text-danger *
                 input.form-control.checkout-input#phone(
                   type="tel"
                   name="phone"
-                  placeholder="+84 987 654 321"
+                  placeholder=t('checkout.phone_placeholder')
                 )
 
               .col-md-6
                 label.form-label.small.fw-semibold(for="email")
-                  | Email Address 
+                  | #{t('checkout.email')} 
                   span.text-danger *
                 input.form-control.checkout-input#email(
                   type="email"
                   name="email"
-                  placeholder="name@example.com"
+                  placeholder=t('checkout.email_placeholder')
                 )
 
               .col-12
                 label.form-label.small.fw-semibold(for="address")
-                  | Billing / Pickup Address 
+                  | #{t('checkout.address')} 
                   span.text-danger *
                 input.form-control.checkout-input#address(
                   type="text"
                   name="address"
-                  placeholder="Street address, district, city"
+                  placeholder=t('checkout.address_placeholder')
                 )
 
               .col-12
-                label.form-label.small.fw-semibold(for="note") Special Requests (Optional)
+                label.form-label.small.fw-semibold(for="note") #{t('checkout.note')}
                 textarea.form-control.checkout-input#note(
                   name="note"
                   rows="3"
-                  placeholder="Dietary preferences, hotel pickup details, or notes for your guide..."
+                  placeholder=t('checkout.note_placeholder')
                 )
 
           //- Khối 2: Chọn phương thức thanh toán
           .checkout-panel
             .panel-header.mb-4
-              h5.fw-bold.mb-1 Payment Method
-              p.text-muted.small.mb-0 All transactions are secure and encrypted.
+              h5.fw-bold.mb-1 #{t('checkout.payment_title')}
+              p.text-muted.small.mb-0 #{t('checkout.payment_desc')}
 
             .payment-options.d-flex.flex-column.gap-3
               label.payment-option-card
@@ -104,8 +104,8 @@ block main
                 )
                 .payment-option-body
                   div
-                    .fw-bold.payment-title Pay at Office / Cash
-                    .small.text-muted Settle in cash at our office or upon receiving physical tickets.
+                    .fw-bold.payment-title #{t('checkout.pay_cash_title')}
+                    .small.text-muted #{t('checkout.pay_cash_desc')}
                   span.payment-icon-box
                     i.fa-solid.fa-money-bill-wave
 
@@ -117,8 +117,8 @@ block main
                 )
                 .payment-option-body
                   div
-                    .fw-bold.payment-title Instant Bank Transfer (VietQR)
-                    .small.text-muted Scan QR code with your banking app for automatic confirmation.
+                    .fw-bold.payment-title #{t('checkout.pay_bank_title')}
+                    .small.text-muted #{t('checkout.pay_bank_desc')}
                   span.payment-icon-box
                     i.fa-solid.fa-qrcode
 
@@ -126,8 +126,8 @@ block main
         .col-12.col-lg-5
           .checkout-panel.checkout-summary-sticky
             .d-flex.align-items-center.justify-content-between.mb-3
-              h5.fw-bold.mb-0 Order Summary
-              a.small.text-decoration-none(href="/cart") Edit Cart
+              h5.fw-bold.mb-0 #{t('checkout.summary_title')}
+              a.small.text-decoration-none(href="/cart") #{t('checkout.edit_cart')}
 
             //- Danh sách tour đặt
             .checkout-items.mb-3
@@ -147,11 +147,11 @@ block main
             //- Chi tiết tính tiền (USD)
             .summary-breakdown.pt-3
               .d-flex.justify-content-between.align-items-center.mb-2.small
-                span.text-muted Subtotal
+                span.text-muted #{t('checkout.subtotal')}
                 span.fw-semibold $#{cart.subtotal.toLocaleString('en-US')}
 
               .d-flex.justify-content-between.align-items-center.mb-2.small
-                span.text-muted Voucher Discount
+                span.text-muted #{t('checkout.voucher_discount')}
                 span.fw-semibold.text-success
                   if discountAmount > 0
                     | -$#{discountAmount.toLocaleString('en-US')}
@@ -161,25 +161,25 @@ block main
               if voucherCode
                 .voucher-applied-tag.mt-2.mb-2
                   i.fa-solid.fa-ticket.me-2
-                  span Code applied: 
+                  span #{t('checkout.code_applied')} 
                     strong= voucherCode
 
             //- Tổng thanh toán cuối cùng (USD)
             .summary-total-row.mt-3.pt-3
               div
-                span.fw-bold.d-block Total Due
-                span.text-muted.extra-small Taxes & fees included
+                span.fw-bold.d-block #{t('checkout.total_due')}
+                span.text-muted.extra-small #{t('checkout.taxes_included')}
               .text-end
                 span.summary-total-amount $#{finalTotal.toLocaleString('en-US')}
 
             button.btn.btn-primary.btn-lg.w-100.rounded-pill.fw-semibold.mt-4#btnSubmitOrder(type="submit")
-              | Confirm & Place Booking
+              | #{t('checkout.submit_btn')}
               i.fa-solid.fa-arrow-right.ms-2
 
             .text-center.mt-3
               span.text-muted.extra-small
                 i.fa-solid.fa-lock.me-1
-                | Free cancellation up to 48 hours before departure
+                | #{t('checkout.cancel_policy')}
 
 block script
   script(src="/client/js/checkout.js")

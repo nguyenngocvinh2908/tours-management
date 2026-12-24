@@ -2,18 +2,18 @@ footer.main-footer
   .container
     .row.g-4
       .col-lg-4
-        h5.fw-bold.mb-3 TourManagement
-        p Partnering to provide the finest travel experiences in Vietnam.
+        h5.fw-bold.mb-3 Tours
+        p #{t('footer.description')}
       .col-lg-2.col-md-4
-        h6.mb-3 Link
+        h6.mb-3 #{t('footer.links_title')}
         ul.footer-link-list
-          li: a(href="/") Home
-          li: a(href="/tours") The Tours
-          li: a(href="/categories") Category
+          li: a(href="/") #{t('footer.link_home')}
+          li: a(href="/tours") #{t('footer.link_tours')}
+          li: a(href="/categories") #{t('footer.link_categories')}
       .col-lg-3.col-md-4
-        h6.mb-3 Contact
+        h6.mb-3 #{t('footer.contact_title')}
         ul.footer-link-list
-          li: span Email: contact@tourmanagement.com
-          li: span Hotine: 1900 1234
+          li: span #{t('footer.email_label')}: contact@tourmanagement.com
+          li: span #{t('footer.hotline_label')}: 1900 1234
     .footer-bottom
-      | © #{new Date().getFullYear()} TourManagement. All rights reserved.
+      | © #{new Date().getFullYear()} TourManagement. #{t('footer.copyright')}

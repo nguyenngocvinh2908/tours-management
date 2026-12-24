@@ -47,6 +47,26 @@ const User = sequelize.define(
       type: DataTypes.STRING(255),
       allowNull: true
     },
+    isEmailVerified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    emailVerifyTokenHash: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    emailVerifyExpires: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    resetPasswordTokenHash: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    resetPasswordExpires: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
     deleted: {
       type: DataTypes.BOOLEAN,
       defaultValue: false

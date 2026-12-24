@@ -1,28 +1,28 @@
 header.main-header.sticky-top
   nav.navbar.navbar-expand-lg.py-3
-    .container
-      a.navbar-brand(href="/")
+    .container.flex-nowrap.flex-lg-wrap
+      a.navbar-brand.text-nowrap.flex-shrink-0(href="/")
         .brand-icon
           i.fa-solid.fa-paper-plane
-        span TourManagement
+        span Tours
 
-      button.navbar-toggler(type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar")
+      button.navbar-toggler.flex-shrink-0(type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar")
         span.navbar-toggler-icon
-      
+
       // Form Search
       form.header-search-form.mx-lg-3(action="/search/result" method="GET")
         .search-input-group
           i.fa-solid.fa-magnifying-glass.search-icon
           input.search-input(
-            type="text" 
-            name="keyword" 
-            placeholder="Search destinations, tours..." 
+            type="text"
+            name="keyword"
+            placeholder=t('header.search_placeholder')
             value=keyword
             autocomplete="off"
             input-search
           )
           button.search-btn(type="submit")
-            span Search
+            span #{t('header.search_btn')}
             i.fa-solid.fa-arrow-right.ms-2
         // AutoSuggest Box
         .inner-suggest.position-absolute.top-100.start-0.w-100.bg-white.shadow.rounded-3.mt-1.p-2.d-none(
@@ -30,38 +30,64 @@ header.main-header.sticky-top
           style="z-index: 1000; max-height: 380px; overflow-y: auto;"
         )
           .inner-list
-      
-      #mainNavbar.collapse.navbar-collapse
-        ul.navbar-nav.mx-auto.mb-2.mb-lg-0
-          li.nav-item
-            a.nav-link(href="/" class=(currentPath === '/home' ? 'active' : '')) Home
-          li.nav-item
-            a.nav-link(href="/categories" class=(currentPath === '/categories' ? 'active' : '')) Category
-          li.nav-item
-            a.nav-link(href="/tours" class=(currentPath === '/tours' ? 'active' : '')) Tour All
 
-        .d-flex.align-items-center.gap-3.ms-lg-3
+      #mainNavbar.collapse.navbar-collapse
+        ul.navbar-nav.mx-auto.mb-2.mb-lg-0.flex-lg-nowrap
+          li.nav-item
+            a.nav-link.text-nowrap(href="/" class=(currentPath === '/home' ? 'active' : '')) #{t('header.nav_home')}
+          li.nav-item
+            a.nav-link.text-nowrap(href="/categories" class=(currentPath === '/categories' ? 'active' : '')) #{t('header.nav_category')}
+          li.nav-item
+            a.nav-link.text-nowrap(href="/tours" class=(currentPath === '/tours' ? 'active' : '')) #{t('header.nav_tours')}
+
+        .header-actions.d-flex.align-items-center.gap-2.gap-xl-3.ms-lg-3.flex-nowrap
+          // Language Switcher (EN / VI)
+          .dropdown.flex-shrink-0
+            button.btn.btn-sm.btn-outline-secondary.dropdown-toggle.d-flex.align-items-center.gap-1.rounded-pill.px-2.text-nowrap(
+              type="button"
+              id="langDropdown"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            )
+              i.fa-solid.fa-globe
+              span.text-uppercase.fw-semibold #{currentLang || 'en'}
+            ul.dropdown-menu.dropdown-menu-end.shadow.border-0.rounded-3.mt-2(aria-labelledby="langDropdown" style="min-width: 130px;")
+              li
+                a.dropdown-item.d-flex.align-items-center.justify-content-between(
+                  href="/lang/en"
+                  class=(currentLang !== 'vi' ? 'active' : '')
+                )
+                  span English
+                  span.small.opacity-75 EN
+              li
+                a.dropdown-item.d-flex.align-items-center.justify-content-between(
+                  href="/lang/vi"
+                  class=(currentLang === 'vi' ? 'active' : '')
+                )
+                  span Tiếng Việt
+                  span.small.opacity-75 VI
+
           // Cart Icon với Badge
           a.btn.btn-outline-primary.position-relative.rounded-circle.p-0.d-flex.align-items-center.justify-content-center.flex-shrink-0(
             href="/cart"
             style="width: 40px; height: 40px;"
-            title="Shopping Cart"
+            title=t('header.cart_title')
           )
             i.fa-solid.fa-cart-shopping
             span.position-absolute.top-0.start-100.translate-middle.badge.rounded-pill.bg-danger.badge-mini
               | #{miniCartQuantity}
 
           if user
-            // Chỉ hiển thị Avatar (Thêm ms-2 để giãn cách thêm với Cart)
-            .dropdown.ms-2
+            // Chỉ hiển thị Avatar (Thêm ms-1 để giãn cách thêm với Cart)
+            .dropdown.ms-1.flex-shrink-0
               .d-flex.align-items-center.style-pointer(
-                data-bs-toggle="dropdown" 
-                aria-expanded="false" 
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
                 id="userDropdown"
               )
                 img.user-avatar-img.rounded-circle.border(
-                  src=user.avatar || '/uploads/default-avatar.png' 
-                  alt=user.fullName 
+                  src=user.avatar || '/uploads/default-avatar.png'
+                  alt=user.fullName
                 )
 
               // Dropdown Menu
@@ -70,8 +96,8 @@ header.main-header.sticky-top
                 li.px-3.py-2.border-bottom
                   .d-flex.align-items-center.gap-3
                     img.user-avatar-dropdown.rounded-circle.border(
-                      src=user.avatar || '/uploads/default-avatar.png' 
-                      alt=user.fullName 
+                      src=user.avatar || '/uploads/default-avatar.png'
+                      alt=user.fullName
                     )
                     .user-info-text.overflow-hidden
                       .fw-bold.text-dark.text-truncate #{user.fullName}
@@ -81,15 +107,15 @@ header.main-header.sticky-top
                 li
                   a.dropdown-item.d-flex.align-items-center.gap-2.py-2(href="/user/profile")
                     i.fa-regular.fa-user
-                    span Profile
+                    span #{t('header.profile')}
                 li
                   a.dropdown-item.d-flex.align-items-center.gap-2.py-2(href="/user/orders")
                     i.fa-solid.fa-receipt
-                    span My orders
+                    span #{t('header.my_orders')}
                 li
                   a.dropdown-item.d-flex.align-items-center.gap-2.py-2(href="/user/change-password")
                     i.fa-solid.fa-key
-                    span Change password
+                    span #{t('header.change_password')}
 
                 li: hr.dropdown-divider.my-1
 
@@ -98,7 +124,7 @@ header.main-header.sticky-top
                   .dropdown-item.d-flex.align-items-center.justify-content-between.py-2#themeToggleBtn
                     .d-flex.align-items-center.gap-2
                       i.fa-solid.fa-moon#themeIcon
-                      span Dark mode
+                      span #{t('header.dark_mode')}
                     .form-check.form-switch.mb-0
                       input.form-check-input#themeSwitch(type="checkbox")
 
@@ -108,7 +134,7 @@ header.main-header.sticky-top
                 li
                   a.dropdown-item.text-danger.d-flex.align-items-center.gap-2.py-2(href="/user/logout")
                     i.fa-solid.fa-right-from-bracket
-                    span Sign Out
+                    span #{t('header.sign_out')}
           else
-            a.btn.btn-outline-custom(href="/user/login") Sign In
-            a.btn.btn-primary-custom(href="/user/register") Sign Up
+            a.btn.btn-outline-custom.text-nowrap.flex-shrink-0(href="/user/login") #{t('header.sign_in')}
+            a.btn.btn-primary-custom.text-nowrap.flex-shrink-0(href="/user/register") #{t('header.sign_up')}

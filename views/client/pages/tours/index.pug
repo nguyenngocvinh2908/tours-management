@@ -11,14 +11,14 @@ block main
       nav(aria-label="breadcrumb")
         ol.breadcrumb.small.mb-2
           li.breadcrumb-item
-            a.text-decoration-none(href="/") Home
-          li.breadcrumb-item.active(aria-current="page") All Tours
+            a.text-decoration-none(href="/") #{t('tours.breadcrumb_home')}
+          li.breadcrumb-item.active(aria-current="page") #{t('tours.breadcrumb_all')}
       .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
         div
-          h1.fw-bold.mb-1 Explore All Tours
-          p.text-muted.small.mb-0 Discover curated itineraries tailored for your next getaway
+          h1.fw-bold.mb-1 #{t('tours.page_title')}
+          p.text-muted.small.mb-0 #{t('tours.page_subtitle')}
         span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-2.fw-semibold
-          | #{totalTours} Tours Available
+          | #{totalTours} #{t('tours.available_suffix')}
 
   //- MAIN CONTENT: SIDEBAR FILTER + TOUR GRID
   section.tours-section.py-5
@@ -30,9 +30,9 @@ block main
             .d-flex.align-items-center.justify-content-between.mb-3
               h6.fw-bold.mb-0
                 i.fa-solid.fa-sliders.me-2.text-primary
-                | Filter Tours
+                | #{t('tours.filter_title')}
               if filter.keyword || filter.discountOnly || filter.priceRange
-                a.small.text-danger.text-decoration-none.fw-semibold(href="/tours") Reset
+                a.small.text-danger.text-decoration-none.fw-semibold(href="/tours") #{t('tours.filter_reset')}
 
             form#tourFilterForm(action="/tours" method="GET")
               //- Giữ lại trạng thái sort hiện tại khi lọc
@@ -40,7 +40,7 @@ block main
 
               //- 1. Keyword Search
               .mb-4
-                label.form-label.small.fw-semibold(for="filterKeyword") Search
+                label.form-label.small.fw-semibold(for="filterKeyword") #{t('tours.search_label')}
                 .input-group
                   span.input-group-text.filter-input-icon
                     i.fa-solid.fa-magnifying-glass
@@ -48,12 +48,12 @@ block main
                     type="text"
                     name="keyword"
                     value=filter.keyword
-                    placeholder="Tour name or code..."
+                    placeholder=t('tours.search_placeholder')
                   )
 
               //- 2. Price Range (USD)
               .mb-4
-                label.form-label.small.fw-semibold Price Range (USD)
+                label.form-label.small.fw-semibold #{t('tours.price_range_label')}
                 .d-flex.flex-column.gap-2
                   .form-check
                     input#priceAll.form-check-input(
@@ -62,7 +62,7 @@ block main
                       value=""
                       checked=(!filter.priceRange)
                     )
-                    label.form-check-label.small(for="priceAll") All Prices
+                    label.form-check-label.small(for="priceAll") #{t('tours.price_all')}
 
                   .form-check
                     input#price1.form-check-input(
@@ -71,7 +71,7 @@ block main
                       value="0-150"
                       checked=(filter.priceRange === '0-150')
                     )
-                    label.form-check-label.small(for="price1") Under $150
+                    label.form-check-label.small(for="price1") #{t('tours.price_under_150')}
 
                   .form-check
                     input#price2.form-check-input(
@@ -80,7 +80,7 @@ block main
                       value="150-350"
                       checked=(filter.priceRange === '150-350')
                     )
-                    label.form-check-label.small(for="price2") $150 - $350
+                    label.form-check-label.small(for="price2") #{t('tours.price_150_350')}
 
                   .form-check
                     input#price3.form-check-input(
@@ -89,7 +89,7 @@ block main
                       value="350-999999"
                       checked=(filter.priceRange === '350-999999')
                     )
-                    label.form-check-label.small(for="price3") Above $350
+                    label.form-check-label.small(for="price3") #{t('tours.price_above_350')}
 
               //- 3. Special Deals Toggle
               .mb-4
@@ -102,30 +102,30 @@ block main
                   )
                   label.form-check-label.small.fw-semibold(for="discountOnly")
                     i.fa-solid.fa-fire.text-danger.me-1
-                    | Hot Deals Only
+                    | #{t('tours.hot_deals_only')}
 
               button.btn.btn-primary.w-100.rounded-pill.fw-semibold(type="submit")
-                | Apply Filters
+                | #{t('tours.apply_filters')}
 
         //- RIGHT CONTENT: SORT BAR + 3-COLUMN GRID
         .col-lg-9
           //- Toolbar
           .tours-toolbar.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
             p.small.text-muted.mb-0
-              | Showing 
+              | #{t('tours.showing_prefix')} 
               strong.text-body #{tours.length}
-              |  of 
+              |  #{t('tours.showing_of')} 
               strong.text-body #{totalTours}
-              |  tours
+              |  #{t('tours.showing_suffix')}
 
             .d-flex.align-items-center.gap-2
-              label.small.text-muted.text-nowrap.mb-0(for="sortSelect") Sort by:
+              label.small.text-muted.text-nowrap.mb-0(for="sortSelect") #{t('tours.sort_label')}
               select#sortSelect.form-select.form-select-sm.filter-input(style="min-width: 185px;")
-                option(value="position-desc" selected=(filter.sort === 'position-desc')) Recommended
-                option(value="newest" selected=(filter.sort === 'newest')) Newest Arrivals
-                option(value="price-asc" selected=(filter.sort === 'price-asc')) Price: Low to High
-                option(value="price-desc" selected=(filter.sort === 'price-desc')) Price: High to Low
-                option(value="discount-desc" selected=(filter.sort === 'discount-desc')) Biggest Discount
+                option(value="position-desc" selected=(filter.sort === 'position-desc')) #{t('tours.sort_recommended')}
+                option(value="newest" selected=(filter.sort === 'newest')) #{t('tours.sort_newest')}
+                option(value="price-asc" selected=(filter.sort === 'price-asc')) #{t('tours.sort_price_asc')}
+                option(value="price-desc" selected=(filter.sort === 'price-desc')) #{t('tours.sort_price_desc')}
+                option(value="discount-desc" selected=(filter.sort === 'discount-desc')) #{t('tours.sort_discount_desc')}
 
           //- Tours Grid
           if tours && tours.length > 0
@@ -152,9 +152,9 @@ block main
           else
             .empty-state-card.text-center.py-5
               i.fa-solid.fa-map-location-dot.fs-1.text-muted.mb-3.d-block
-              h5.fw-bold.mb-2 No Matching Tours Found
-              p.text-muted.small.mb-4 Try adjusting your filters or clearing your search keyword.
-              a.btn.btn-primary.rounded-pill.px-4(href="/tours") Clear All Filters
+              h5.fw-bold.mb-2 #{t('tours.empty_title')}
+              p.text-muted.small.mb-4 #{t('tours.empty_desc')}
+              a.btn.btn-primary.rounded-pill.px-4(href="/tours") #{t('tours.clear_filters')}
 
 block script
   script(src="/client/js/tours.js")

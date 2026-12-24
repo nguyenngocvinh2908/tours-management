@@ -16,6 +16,16 @@ router.post('/login', auth.checkGuest, controller.loginPost)
 
 router.get('/logout', auth.requireAuth, controller.logout)
 
+router.get('/verify-email', auth.checkGuest, controller.verifyEmail)
+
+router.get('/forgot-password', auth.checkGuest, controller.forgotPassword)
+
+router.post('/forgot-password', auth.checkGuest, controller.forgotPasswordPost)
+
+router.get('/reset-password', auth.checkGuest, controller.resetPassword)
+
+router.post('/reset-password', auth.checkGuest, controller.resetPasswordPost)
+
 // [ GET ] /user/profile - Hiển thị trang thông tin cá nhân
 router.get('/profile', auth.requireAuth, controller.profile)
 

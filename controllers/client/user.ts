@@ -8,6 +8,8 @@ import Order from '../../models/order'
 import OrderItem from '../../models/order-item'
 import Tour from '../../models/tour'
 import { getFirstImage } from '../../helpers/handleImageTour'
+import crypto from 'crypto'
+import { sendVerificationEmail, sendResetPasswordEmail } from '../../helpers/mail'
 
 // [ GET ] /user/register
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -18,12 +20,13 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
 // [ POST ] /user/register
 export const registerPost = async (req: Request, res: Response): Promise<void> => {
+  let createdUserId: number | null = null
+
   try {
     const { fullName, email, password, phone } = req.body
 
-    // 0. Validate Phía Server
-    if(!fullName || !fullName.trim()) {
-      res.json({ code: 400, message: 'Please enter your full name!'})
+    if (!fullName || !fullName.trim()) {
+      res.json({ code: 400, message: 'Please enter your full name!' })
       return
     }
 
@@ -32,8 +35,9 @@ export const registerPost = async (req: Request, res: Response): Promise<void> =
       return
     }
 
+    const normalizedEmail = email.trim().toLowerCase()
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email.trim())) {
+    if (!emailRegex.test(normalizedEmail)) {
       res.json({ code: 400, message: 'Invalid email format!' })
       return
     }
@@ -48,45 +52,110 @@ export const registerPost = async (req: Request, res: Response): Promise<void> =
       return
     }
 
-    // 1. Kiểm Tra Xem Email Tồn Tại Hay Chưa
     const exitsEmail = await User.findOne({
-      where: { email: email, deleted: false }
+      where: { email: normalizedEmail, deleted: false }
     })
 
-    if(exitsEmail) {
-      res.json({ code: 400, message: 'This email is already in use!'})
+    if (exitsEmail) {
+      res.json({ code: 400, message: 'This email is already in use!' })
       return
     }
 
-    // 2. Băm Password Bằng bcrybt
+    // 1. Băm mật khẩu bằng bcrypt
     const salt = await bcrypt.genSalt(10)
     const hashedPassword = await bcrypt.hash(password, salt)
 
-    // 3. Tạo Token
+    // 2. Tạo token phiên + token xác thực email (lưu bản SHA-256 hash vào DB)
     const tokenUser = generate.generateRandomString(30)
+    const rawVerifyToken = crypto.randomBytes(32).toString('hex')
+    const emailVerifyTokenHash = crypto
+      .createHash('sha256')
+      .update(rawVerifyToken)
+      .digest('hex')
+    const emailVerifyExpires = new Date(Date.now() + 60 * 60 * 1000) // 1h
 
-    // 4. Luu User Vao Databasezz
-
-    await User.create({
-      fullName: fullName,
-      email: email,
+    const createdUser: any = await User.create({
+      fullName: fullName.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      phone: phone || null,
-      tokenUser: tokenUser,
+      phone: phone ? String(phone).trim() : null,
+      tokenUser,
+      status: 'pending',
+      role: 'client',
+      isEmailVerified: false,
+      emailVerifyTokenHash,
+      emailVerifyExpires
+    })
+    createdUserId = createdUser.id
+
+    const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`
+    const verifyUrl = `${baseUrl}/user/verify-email?token=${rawVerifyToken}`
+
+    await sendVerificationEmail(normalizedEmail, fullName.trim(), verifyUrl)
+
+    res.json({
+      code: 200,
+      message: 'Account registration successful! Please check your email to verify your account.',
+      redirectUrl: '/user/login'
+    })
+  } catch (error) {
+    if (createdUserId !== null) {
+      await User.destroy({ where: { id: createdUserId } }).catch(() => {})
+    }
+    console.error('registerPost error:', error)
+    res.json({ code: 500, message: 'System error, please try again later!' })
+  }
+}
+
+// [ GET ] /user/verify-email?token=...
+export const verifyEmail = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const token = String(req.query.token || '').trim()
+    if (!token) {
+      res.status(400).render('client/pages/user/verify-email.pug', {
+        titlePage: 'Verify Email',
+        success: false,
+        message: 'Verification code missing.'
+      })
+      return
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    const user: any = await User.findOne({
+      where: {
+        emailVerifyTokenHash: tokenHash,
+        deleted: false
+      }
+    })
+
+    if (!user || !user.emailVerifyExpires || new Date(user.emailVerifyExpires) < new Date()) {
+      res.status(400).render('client/pages/user/verify-email.pug', {
+        titlePage: 'Verify Email',
+        success: false,
+        message: 'The authentication link is invalid or has expired.'
+      })
+      return
+    }
+
+    await user.update({
+      isEmailVerified: true,
       status: 'active',
-      role: 'client'
+      emailVerifyTokenHash: null,
+      emailVerifyExpires: null
     })
 
-    // 5. Luu Token Vao Cookie Trong 30 Ngay
-    res.cookie('tokenUser', tokenUser, {
-      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      httpOnly: true
+    res.render('client/pages/user/verify-email.pug', {
+      titlePage: 'Verify Email',
+      success: true,
+      message: 'Email successfully verified. You can log in now.'
     })
-
-    res.json({ code: 200, message: 'Account registration successful!', redirectUrl: '/user/login' })
-  } catch {
-    res.json({ code: 500, message: 'Lỗi hệ thống, vui lòng thử lại sau!' })
-    return
+  } catch (error) {
+    console.error('verifyEmail error:', error)
+    res.status(500).render('client/pages/user/verify-email.pug', {
+      titlePage: 'Verify Email',
+      success: false,
+      message: 'System error, please try again later.'
+    })
   }
 }
 
@@ -103,45 +172,164 @@ export const loginPost = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password } = req.body
 
-    // 0. Validate Phia Server
-    if(!email || !email.trim()) {
-      res.json({ code: 400, message: 'Please enter your email!'})
+    if (!email || !email.trim()) {
+      res.json({ code: 400, message: 'Please enter your email!' })
       return
     }
     if (!password) {
-      res.json({ code: 400, message: 'Vui lòng nhập mật khẩu!' })
+      res.json({ code: 400, message: 'Please enter your password!' })
       return
     }
 
-    // 1.Check Email And Password
-    const user: any = await User.findOne({ where: { email: email.trim(), deleted: false }})
-    if(!user) {
-      res.json({ code: 400, message: 'Incorrect email or password!'})
+    const normalizedEmail = email.trim().toLowerCase()
+    const user: any = await User.findOne({
+      where: { email: normalizedEmail, deleted: false }
+    })
+
+    if (!user) {
+      res.json({ code: 400, message: 'Incorrect email or password!' })
       return
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
-    if(!isPasswordValid) {
-      res.json({ code: 400, message: 'Incorrect email or password!'})
+    if (!isPasswordValid) {
+      res.json({ code: 400, message: 'Incorrect email or password!' })
       return
     }
 
-    // 2. Kiem Tra Trang Thai Tai Khoan
-    if(user.status !== 'active') {
+    if (!user.isEmailVerified) {
+      res.json({
+        code: 403,
+        message: 'Please verify your email before logging in!'
+      })
+      return
+    }
+
+    if (user.status !== 'active') {
       res.json({ code: 400, message: 'Your account has been locked!' })
       return
     }
 
-    // 3. luu Cookie
     res.cookie('tokenUser', user.tokenUser, {
       expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       httpOnly: true
     })
 
-    res.json({ code: 200, message: 'Sign in uccessful!', redirectUrl: '/tours'})
+    res.json({ code: 200, message: 'Sign in successful!', redirectUrl: '/tours' })
+  } catch (error) {
+    console.error('loginPost error:', error)
+    res.json({ code: 500, message: 'System error, please try again later!' })
+  }
+}
 
-  } catch {
-    res.json({ code: 500, message: 'System error, please try again later!'})
+// [ GET ] /user/forgot-password
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  res.render('client/pages/user/forgot-password.pug', {
+    titlePage: 'Forgot Password'
+  })
+}
+
+// [ POST ] /user/forgot-password
+export const forgotPasswordPost = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase()
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!email || !emailRegex.test(email)) {
+      res.json({ code: 400, message: 'Invalid email format!' })
+      return
+    }
+
+    const genericMessage = 'If this email exists in our system, a password reset link has been sent.'
+    const user: any = await User.findOne({
+      where: { email, deleted: false }
+    })
+
+    if (user) {
+      const rawResetToken = crypto.randomBytes(32).toString('hex')
+      const resetPasswordTokenHash = crypto
+        .createHash('sha256')
+        .update(rawResetToken)
+        .digest('hex')
+      const resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000) // 15 phút
+
+      await user.update({
+        resetPasswordTokenHash,
+        resetPasswordExpires
+      })
+
+      const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`
+      const resetUrl = `${baseUrl}/user/reset-password?token=${rawResetToken}`
+
+      await sendResetPasswordEmail(user.email, user.fullName, resetUrl)
+    }
+
+    res.json({ code: 200, message: genericMessage })
+  } catch (error) {
+    console.error('forgotPasswordPost error:', error)
+    res.json({ code: 500, message: 'System error, please try again later!' })
+  }
+}
+
+// [ GET ] /user/reset-password?token=...
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  const token = String(req.query.token || '').trim()
+  res.render('client/pages/user/reset-password.pug', {
+    titlePage: 'Reset Password',
+    token
+  })
+}
+
+// [ POST ] /user/reset-password
+export const resetPasswordPost = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const token = String(req.body.token || '').trim()
+    const password = String(req.body.password || '')
+    const confirmPassword = String(req.body.confirmPassword || '')
+
+    if (!token) {
+      res.json({ code: 400, message: 'Missing reset token!' })
+      return
+    }
+    if (password.length < 6) {
+      res.json({ code: 400, message: 'The password must be at least 6 characters long!' })
+      return
+    }
+    if (confirmPassword && password !== confirmPassword) {
+      res.json({ code: 400, message: 'Passwords do not match!' })
+      return
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    const user: any = await User.findOne({
+      where: {
+        resetPasswordTokenHash: tokenHash,
+        deleted: false
+      }
+    })
+
+    if (!user || !user.resetPasswordExpires || new Date(user.resetPasswordExpires) < new Date()) {
+      res.json({ code: 400, message: 'Reset link is invalid or has expired!' })
+      return
+    }
+
+    const salt = await bcrypt.genSalt(10)
+    const hashedPassword = await bcrypt.hash(password, salt)
+
+    await user.update({
+      password: hashedPassword,
+      resetPasswordTokenHash: null,
+      resetPasswordExpires: null
+    })
+
+    res.json({
+      code: 200,
+      message: 'Password reset successful. You can sign in now.',
+      redirectUrl: '/user/login'
+    })
+  } catch (error) {
+    console.error('resetPasswordPost error:', error)
+    res.json({ code: 500, message: 'System error, please try again later!' })
   }
 }
 

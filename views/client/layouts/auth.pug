@@ -1,5 +1,5 @@
 doctype html
-html(lang="vi")
+html(lang=currentLang || 'vi')
   head
     meta(charset="UTF-8")
     meta(name="viewport" content="width=device-width, initial-scale=1.0")
@@ -15,12 +15,12 @@ html(lang="vi")
           a.auth-logo(href="/")
             i.fa-solid.fa-paper-plane
             span Tour Booking
-          h1 Explore the World Your Way
-          p Experience wonderful journeys with top-quality service.
+          h1 #{t ? t('auth_banner.title') : 'Explore the World Your Way'}
+          p #{t ? t('auth_banner.subtitle') : 'Experience wonderful journeys with top-quality service.'}
       .auth-main
         .auth-card
           block main
 
     script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
-    script(src="/client/js/auth.js")
     script(src="/client/js/alert.js")
+    script(src="/client/js/auth.js")

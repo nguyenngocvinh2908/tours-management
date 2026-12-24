@@ -10,18 +10,18 @@ block main
       nav(aria-label="breadcrumb")
         ol.breadcrumb.small.mb-2
           li.breadcrumb-item
-            a.text-decoration-none(href="/") Home
+            a.text-decoration-none(href="/") #{t('user_orders.breadcrumb_home')}
           li.breadcrumb-item
-            a.text-decoration-none(href="/user/profile") My Account
-          li.breadcrumb-item.active(aria-current="page") My Bookings
+            a.text-decoration-none(href="/user/profile") #{t('user_orders.breadcrumb_account')}
+          li.breadcrumb-item.active(aria-current="page") #{t('user_orders.breadcrumb_bookings')}
 
       .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
         div
-          h1.h3.fw-bold.mb-1 My Bookings & Orders
-          p.text-muted.small.mb-0 Track your tour reservations, payment status, and itinerary history.
+          h1.h3.fw-bold.mb-1 #{t('user_orders.page_title')}
+          p.text-muted.small.mb-0 #{t('user_orders.page_subtitle')}
         a.btn.btn-primary.rounded-pill.px-4.fw-semibold(href="/tours")
           i.fa-solid.fa-compass.me-2
-          | Explore More Tours
+          | #{t('user_orders.explore_more')}
 
   //- NỘI DUNG DANH SÁCH ĐƠN HÀNG
   section.orders-section.py-4.py-lg-5
@@ -37,19 +37,19 @@ block main
           a(
             href=`/user/orders?status=all${keywordQuery}`
             class=['filter-tab-btn', currentStatus === 'all' ? 'active' : '']
-          ) All Bookings
+          ) #{t('user_orders.tab_all')}
           a(
             href=`/user/orders?status=initial${keywordQuery}`
             class=['filter-tab-btn', currentStatus === 'initial' ? 'active' : '']
-          ) Pending Confirmation
+          ) #{t('user_orders.tab_pending')}
           a(
             href=`/user/orders?status=confirmed${keywordQuery}`
             class=['filter-tab-btn', currentStatus === 'confirmed' ? 'active' : '']
-          ) Confirmed
+          ) #{t('user_orders.tab_confirmed')}
           a(
             href=`/user/orders?status=cancelled${keywordQuery}`
             class=['filter-tab-btn', currentStatus === 'cancelled' ? 'active' : '']
-          ) Cancelled
+          ) #{t('user_orders.tab_cancelled')}
 
         //- Form tìm kiếm theo mã đơn hàng (giữ nguyên tab status hiện tại)
         form.order-search-form(action="/user/orders" method="GET")
@@ -60,16 +60,16 @@ block main
               type="text"
               name="keyword"
               value=searchKeyword
-              placeholder="Search order code (e.g. ODR...)"
+              placeholder=t('user_orders.search_placeholder')
               autocomplete="off"
             )
             if searchKeyword
               a.search-clear-btn(
                 href=`/user/orders?status=${currentStatus}`
-                title="Clear search"
+                title=t('user_orders.clear_search_title')
               )
                 i.fa-solid.fa-xmark
-            button.search-submit-btn(type="submit") Search
+            button.search-submit-btn(type="submit") #{t('user_orders.search_btn')}
 
       //- HIỂN THỊ DANH SÁCH ĐƠN HÀNG
       if orders && orders.length > 0
@@ -80,40 +80,40 @@ block main
               .order-card-header.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
                 .d-flex.flex-wrap.align-items-center.gap-3
                   div
-                    span.text-muted.extra-small.d-block Booking Code
+                    span.text-muted.extra-small.d-block #{t('user_orders.booking_code')}
                     strong.font-monospace.text-primary ##{order.code}
                   .vr.d-none.d-sm-block
                   div
-                    span.text-muted.extra-small.d-block Booked On
+                    span.text-muted.extra-small.d-block #{t('user_orders.booked_on')}
                     span.small.fw-medium #{order.createdDateFormatted}
                   .vr.d-none.d-sm-block
                   div
-                    span.text-muted.extra-small.d-block Payment Method
+                    span.text-muted.extra-small.d-block #{t('user_orders.payment_method')}
                     span.small.fw-medium
                       if order.paymentMethod === 'bank_transfer'
                         i.fa-solid.fa-qrcode.me-1.text-primary
-                        | VietQR Transfer
+                        | #{t('user_orders.pay_vietqr')}
                       else
                         i.fa-solid.fa-money-bill-wave.me-1.text-success
-                        | Cash / Pay at Office
+                        | #{t('user_orders.pay_cash')}
 
                 //- Nhóm Badge Trạng thái
                 .d-flex.align-items-center.gap-2.flex-wrap
                   if order.paymentStatus === 'paid'
                     span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1
                       i.fa-solid.fa-circle-check.me-1
-                      | Paid
+                      | #{t('user_orders.paid')}
                   else
                     span.badge.bg-warning-subtle.text-warning-emphasis.rounded-pill.px-3.py-1
                       i.fa-regular.fa-clock.me-1
-                      | Unpaid
+                      | #{t('user_orders.unpaid')}
 
                   if order.status === 'initial'
-                    span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-1.order-status-badge Pending
+                    span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-1.order-status-badge #{t('user_orders.status_pending')}
                   else if order.status === 'confirmed'
-                    span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1.order-status-badge Confirmed
+                    span.badge.bg-success-subtle.text-success.rounded-pill.px-3.py-1.order-status-badge #{t('user_orders.status_confirmed')}
                   else if order.status === 'cancelled'
-                    span.badge.bg-danger-subtle.text-danger.rounded-pill.px-3.py-1.order-status-badge Cancelled
+                    span.badge.bg-danger-subtle.text-danger.rounded-pill.px-3.py-1.order-status-badge #{t('user_orders.status_cancelled')}
                   else
                     span.badge.bg-secondary-subtle.text-secondary.rounded-pill.px-3.py-1.order-status-badge= order.status
 
@@ -125,7 +125,7 @@ block main
                       .d-flex.align-items-center.gap-3.min-w-0
                         img.rounded-3.object-fit-cover.flex-shrink-0(
                           src=(item.tour ? item.tour.thumbnail : '/images/default-tour.jpg')
-                          alt=(item.tour ? item.tour.title : 'Tour')
+                          alt=(item.tour ? item.tour.title : t('user_orders.tour_unavailable'))
                           style="width: 88px; height: 64px;"
                         )
                         .min-w-0
@@ -134,9 +134,9 @@ block main
                               href=`/tours/detail/${item.tour.slug}`
                             )= item.tour.title
                           else
-                            span.fw-bold Tour Unavailable
+                            span.fw-bold #{t('user_orders.tour_unavailable')}
                           .text-muted.extra-small.mt-1
-                            | Travelers: 
+                            | #{t('user_orders.travelers_label')} 
                             strong #{item.quantity}
                             if item.discount > 0
                               span.ms-2.badge.bg-danger-subtle.text-danger -#{item.discount}%
@@ -150,7 +150,7 @@ block main
                   if order.voucherCode
                     span.me-3
                       i.fa-solid.fa-ticket.text-success.me-1
-                      | Promo: 
+                      | #{t('user_orders.promo_label')} 
                       strong= order.voucherCode
                       |  (-$#{(order.discountAmount || 0).toLocaleString('en-US')})
                   span
@@ -159,30 +159,30 @@ block main
 
                 .d-flex.align-items-center.gap-3.ms-auto
                   .text-end
-                    span.text-muted.extra-small.d-block Total Paid / Due
+                    span.text-muted.extra-small.d-block #{t('user_orders.total_due_label')}
                     span.fs-5.fw-bold.text-primary $#{order.totalPrice.toLocaleString('en-US')}
 
                   if order.paymentMethod === 'bank_transfer' && order.paymentStatus === 'unpaid' && order.status === 'initial'
                     a.btn.btn-primary.btn-sm.rounded-pill.px-3.fw-semibold(href=`/checkout/success/${order.code}`)
                       i.fa-solid.fa-qrcode.me-1
-                      | Pay Now
+                      | #{t('user_orders.pay_now')}
 
                   if order.status === 'initial' && order.paymentStatus === 'unpaid'
                     button.btn.btn-outline-danger.btn-sm.rounded-pill.px-3.btn-cancel-order(
                       type="button"
                       data-order-code=order.code
-                    ) Cancel Booking
+                    ) #{t('user_orders.cancel_booking')}
 
         //- THANH PHÂN TRANG (PAGINATION - Hiển thị khi có từ 2 trang trở lên)
         if pagination && pagination.totalPages > 1
           .orders-pagination-bar.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mt-4
             .pagination-summary.small
-              | Page 
+              | #{t('user_orders.page_prefix')} 
               strong #{pagination.currentPage}
-              |  of 
+              |  #{t('user_orders.page_of')} 
               strong #{pagination.totalPages}
               span.mx-2.opacity-50 •
-              span #{pagination.totalOrders} total bookings
+              span #{pagination.totalOrders} #{t('user_orders.total_bookings_suffix')}
 
             nav(aria-label="Orders pagination")
               ul.pagination.orders-pagination.mb-0
@@ -190,7 +190,7 @@ block main
                 li(class=['page-item', pagination.currentPage <= 1 ? 'disabled' : ''])
                   a.page-link.page-nav-btn(
                     href=`/user/orders?status=${currentStatus}${keywordQuery}&page=${pagination.currentPage - 1}`
-                    aria-label="Previous"
+                    aria-label=t('user_orders.prev_aria')
                   )
                     i.fa-solid.fa-chevron-left
 
@@ -207,7 +207,7 @@ block main
                 li(class=['page-item', pagination.currentPage >= pagination.totalPages ? 'disabled' : ''])
                   a.page-link.page-nav-btn(
                     href=`/user/orders?status=${currentStatus}${keywordQuery}&page=${pagination.currentPage + 1}`
-                    aria-label="Next"
+                    aria-label=t('user_orders.next_aria')
                   )
                     i.fa-solid.fa-chevron-right
 
@@ -215,18 +215,18 @@ block main
       else
         .empty-orders-card.text-center.py-5
           i.fa-regular.fa-calendar-xmark.fs-1.text-muted.mb-3.d-block.w-100
-          h5.fw-bold.mb-2 No Bookings Found
+          h5.fw-bold.mb-2 #{t('user_orders.empty_title')}
           p.text-muted.small.mb-4
             if searchKeyword
-              | No bookings matched code "#{searchKeyword}" under this filter.
+              | #{t('user_orders.empty_matched_prefix')} "#{searchKeyword}" #{t('user_orders.empty_matched_suffix')}
             else if currentStatus !== 'all'
-              | You don't have any bookings under this status filter.
+              | #{t('user_orders.empty_status_filter')}
             else
-              | You haven't booked any tours yet. Start exploring our curated destinations!
+              | #{t('user_orders.empty_no_bookings')}
           if searchKeyword || currentStatus !== 'all'
-            a.btn.btn-outline-primary.rounded-pill.px-4(href="/user/orders?status=all") Reset Filters
+            a.btn.btn-outline-primary.rounded-pill.px-4(href="/user/orders?status=all") #{t('user_orders.reset_filters')}
           else
-            a.btn.btn-primary.rounded-pill.px-4(href="/tours") Browse Tours
+            a.btn.btn-primary.rounded-pill.px-4(href="/tours") #{t('user_orders.browse_tours')}
 
 block script
   script(src="/client/js/user-orders.js")

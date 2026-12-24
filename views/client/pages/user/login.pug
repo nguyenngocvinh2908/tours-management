@@ -2,20 +2,23 @@ extends ../../layouts/auth.pug
 
 block main
   .auth-header
-    h2.auth-title Sign In
-    p.auth-subtitle Welcome back!
+    h2.auth-title #{t('auth_login.title')}
+    p.auth-subtitle #{t('auth_login.subtitle')}
 
   form#form-login.auth-form
     .form-group
-      label(for="email") Email
-      input#email.form-control(type="email" name="email" placeholder="name@example.com")
+      label(for="email") #{t('auth_login.email_label')}
+      input#email.form-control(type="email" name="email" placeholder=t('auth_login.email_placeholder'))
 
     .form-group
-      label(for="password") Password
-      input#password.form-control(type="password" name="password" placeholder="••••••••")
+      label(for="password") #{t('auth_login.password_label')}
+      input#password.form-control(type="password" name="password" placeholder=t('auth_login.password_placeholder'))
 
-    button.btn-submit(type="submit") Sign In
+    .auth-extra(style="text-align:right;margin-top:6px;")
+      a(href="/user/forgot-password") #{t('auth_login.forgot_password_link')}
+
+    button.btn-submit(type="submit") #{t('auth_login.submit_btn')}
 
   .auth-footer
-    p Don't have an account?
-      a(href="/user/register") Sign up now
+    p #{t('auth_login.no_account')}
+      a(href="/user/register") #{t('auth_login.register_link')}

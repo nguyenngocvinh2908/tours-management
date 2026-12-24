@@ -1,8 +1,8 @@
 .ai-chatbot-wrapper
   //- Nút mở khung chat nổi góc phải
-  button#ai-chatbot-toggle.ai-chatbot-toggle(type="button" title="Chat with AI Travel Assistant")
+  button#ai-chatbot-toggle.ai-chatbot-toggle(type="button" title=t('chatbot.toggle_title'))
     i.fa-solid.fa-robot
-    span.ai-chatbot-badge AI
+    span.ai-chatbot-badge #{t('chatbot.badge')}
 
   //- Cửa sổ chat chính
   #ai-chatbot-box.ai-chatbot-box
@@ -12,29 +12,32 @@
           i.fa-solid.fa-robot
           span.ai-avatar-online
         div
-          h6.mb-0 AI Travel Assistant
+          h6.mb-0 #{t('chatbot.title')}
           .ai-status-line
             span.ai-status-dot
-            span Online • Ready to help
+            span #{t('chatbot.status')}
       .ai-chatbot-actions
-        button#ai-chatbot-close(type="button" title="Minimize")
+        button#ai-chatbot-close(type="button" title=t('chatbot.close_title'))
           i.fa-solid.fa-xmark
 
     #ai-chatbot-messages.ai-chatbot-messages
       .ai-msg.ai-msg-bot
         .ai-msg-bubble
-          | Hello! 👋 I'm the AI assistant for 
-          strong Tours Management
-          | . Looking for a tour by destination, USD budget, or active promo codes? Ask me anything!
+          | #{t('chatbot.welcome_prefix')} 
+          strong #{t('chatbot.welcome_brand')}
+          | #{t('chatbot.welcome_suffix')}
 
     //- Các nút câu hỏi gợi ý nhanh
     .ai-chatbot-suggestions
-      button.ai-suggest-btn(type="button" data-prompt="Recommend some featured tours available right now") 🌟 Featured Tours
-      button.ai-suggest-btn(type="button" data-prompt="What promo codes or vouchers are currently active?") 🎟️ Promo Codes
-      button.ai-suggest-btn(type="button" data-prompt="Show me tours under $300") 💰 Under $300
+      button.ai-suggest-btn(type="button" data-prompt=t('chatbot.suggest_featured_prompt')) #{t('chatbot.suggest_featured_label')}
+      button.ai-suggest-btn(type="button" data-prompt=t('chatbot.suggest_vouchers_prompt')) #{t('chatbot.suggest_vouchers_label')}
+      button.ai-suggest-btn(type="button" data-prompt=t('chatbot.suggest_budget_prompt')) #{t('chatbot.suggest_budget_label')}
 
     //- Khu vực nhập tin nhắn
     form#ai-chatbot-form.ai-chatbot-input-area
-      input#ai-chatbot-input(type="text" placeholder="Ask about tours, prices, vouchers..." autocomplete="off")
-      button#ai-chatbot-send(type="submit" title="Send")
+      input#ai-chatbot-ocr-input(type="file" accept="image/png,image/jpeg,image/webp" hidden)
+      button#ai-chatbot-ocr-btn.ai-chatbot-ocr-btn(type="button" title=t('chatbot.ocr_title'))
+        i.fa-solid.fa-camera
+      input#ai-chatbot-input(type="text" placeholder=t('chatbot.input_placeholder') autocomplete="off")
+      button#ai-chatbot-send(type="submit" title=t('chatbot.send_title'))
         i.fa-solid.fa-paper-plane

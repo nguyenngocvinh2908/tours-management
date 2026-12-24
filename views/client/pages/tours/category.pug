@@ -14,15 +14,15 @@ block main
       nav(aria-label="breadcrumb")
         ol.breadcrumb.small.mb-2
           li.breadcrumb-item
-            a.text-decoration-none(href="/") Home
+            a.text-decoration-none(href="/") #{t('category.breadcrumb_home')}
           li.breadcrumb-item
-            a.text-decoration-none(href="/categories") Categories
+            a.text-decoration-none(href="/categories") #{t('category.breadcrumb_categories')}
           li.breadcrumb-item.active(aria-current="page")= category.title
 
       .row.align-items-center.g-3
         //- Cột trái: Tiêu đề và mô tả ngắn của danh mục
         .col-lg-8
-          span.section-eyebrow Destination & Theme
+          span.section-eyebrow #{t('category.eyebrow')}
           h1.fw-bold.mb-2= category.title
           if category.description
             p.text-muted.small.mb-0= category.description
@@ -30,7 +30,7 @@ block main
         .col-lg-4.text-lg-end
           span.badge.bg-primary-subtle.text-primary.rounded-pill.px-3.py-2.fw-semibold
             i.fa-solid.fa-compass.me-1
-            | #{totalTours} #{totalTours === 1 ? 'Tour' : 'Tours'} Available
+            | #{totalTours} #{totalTours === 1 ? t('category.tour_singular') : t('category.tour_plural')} #{t('category.available_suffix')}
 
   //- KHỐI 2: THANH SẮP XẾP & LƯỚI HIỂN THỊ TOUR
   section.tours-section.py-4.py-lg-5
@@ -38,24 +38,24 @@ block main
       //- Thanh công cụ đếm số lượng và form chọn kiểu sắp xếp
       .tours-toolbar.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-4
         .text-muted.small
-          | Showing
+          | #{t('category.showing_prefix')}
           strong.mx-1.text-body #{totalTours}
-          | #{totalTours === 1 ? 'tour' : 'tours'} in
+          | #{totalTours === 1 ? t('category.showing_tour_singular') : t('category.showing_tour_plural')} #{t('category.showing_in')}
           strong.ms-1.text-body= category.title
 
         //- Form gửi GET lên chính URL danh mục hiện tại khi đổi tùy chọn sắp xếp
         form.d-flex.align-items-center.gap-2(action=`/tours/${category.slug}` method="GET")
-          label.small.text-muted.text-nowrap.mb-0(for="sortCategoryTours") Sort by:
+          label.small.text-muted.text-nowrap.mb-0(for="sortCategoryTours") #{t('category.sort_label')}
           select#sortCategoryTours.form-select.form-select-sm.filter-input(
             name="sort"
             onchange="this.form.submit()"
             style="min-width: 185px;"
           )
-            option(value="position-desc" selected=(sort === 'position-desc')) Featured
-            option(value="newest" selected=(sort === 'newest')) Newest Arrivals
-            option(value="price-asc" selected=(sort === 'price-asc')) Price: Low to High
-            option(value="price-desc" selected=(sort === 'price-desc')) Price: High to Low
-            option(value="discount-desc" selected=(sort === 'discount-desc')) Biggest Discount
+            option(value="position-desc" selected=(sort === 'position-desc')) #{t('category.sort_featured')}
+            option(value="newest" selected=(sort === 'newest')) #{t('category.sort_newest')}
+            option(value="price-asc" selected=(sort === 'price-asc')) #{t('category.sort_price_asc')}
+            option(value="price-desc" selected=(sort === 'price-desc')) #{t('category.sort_price_desc')}
+            option(value="discount-desc" selected=(sort === 'discount-desc')) #{t('category.sort_discount_desc')}
 
       //- Hiển thị lưới 4 cột nếu danh mục có tour, ngược lại hiện thông báo trống
       if tours && tours.length > 0
@@ -66,9 +66,9 @@ block main
       else
         .empty-state-card.text-center.py-5
           i.fa-regular.fa-map.fs-1.text-muted.mb-3.d-block
-          h5.fw-bold.mb-2 No Tours in This Category Yet
+          h5.fw-bold.mb-2 #{t('category.empty_title')}
           p.text-muted.small.mb-4
-            | We are currently preparing new itineraries for #{category.title}. Explore other available tours in the meantime!
+            | #{t('category.empty_desc_prefix')} #{category.title}. #{t('category.empty_desc_suffix')}
           .d-flex.justify-content-center.gap-2
-            a.btn.btn-primary.rounded-pill.px-4(href="/tours") Browse All Tours
-            a.btn.btn-outline-secondary.rounded-pill.px-4(href="/categories") Other Categories
+            a.btn.btn-primary.rounded-pill.px-4(href="/tours") #{t('category.browse_all_tours')}
+            a.btn.btn-outline-secondary.rounded-pill.px-4(href="/categories") #{t('category.other_categories')}

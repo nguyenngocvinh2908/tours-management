@@ -10,20 +10,20 @@ block main
     .d-flex.align-items-center.justify-content-between.mb-4
       h2.fw-bold.text-dark.m-0
         i.fa-solid.fa-cart-shopping.me-2.text-primary
-        | Your shopping cart
+        | #{t('cart.page_title')}
       if cart && cart.items && cart.items.length > 0
         span.badge.badge-content.bg-primary-subtle.text-primary.fs-6.px-3.py-2.rounded-pill
-          | #{cart.totalQuantity} Tour In The Cart
+          | #{cart.totalQuantity} #{t('cart.badge_suffix')}
     if !cart || !cart.items || cart.items.length === 0
       // Cart Empty
       .text-center.py-5.bg-white.rounded-4.shadow-sm.my-4
         .mb-4
           i.fa-solid.fa-basket-shopping.text-muted(style="font-size: 5rem; opacity: 0.3;")
-        h4.fw-bold.text-secondary Your shopping cart is empty!
-        p.text-muted.mb-4 Discover more exciting tours and choose the trip that's right for you.
+        h4.fw-bold.text-secondary #{t('cart.empty_title')}
+        p.text-muted.mb-4 #{t('cart.empty_desc')}
         a.btn.btn-primary.btn-lg.rounded-pill.px-5.fw-semibold.shadow-sm(href="/tours")
           i.fa-solid.fa-compass.me-2
-          | Discover now
+          | #{t('cart.discover_now')}
     else
       // DANH SÁCH SẢN PHẨM & TÓM TẮT ĐƠN HÀNG
       .row.g-4
@@ -35,10 +35,10 @@ block main
                 table.table.table-hover.align-middle.mb-0
                   thead.bg-light.text-uppercase.fs-7.text-muted
                     tr
-                      th.py-3.ps-4(scope="col" style="width: 45%;") Tour
-                      th.py-3.text-center(scope="col" style="width: 20%;") Quantity
-                      th.py-3.text-end(scope="col" style="width: 20%;") Total Amount
-                      th.py-3.text-center(scope="col" style="width: 15%;") Operation
+                      th.py-3.ps-4(scope="col" style="width: 45%;") #{t('cart.col_tour')}
+                      th.py-3.text-center(scope="col" style="width: 20%;") #{t('cart.col_quantity')}
+                      th.py-3.text-end(scope="col" style="width: 20%;") #{t('cart.col_total')}
+                      th.py-3.text-center(scope="col" style="width: 15%;") #{t('cart.col_operation')}
                   tbody
                     each item in cart.items
                       tr(data-item-id=item.id)
@@ -59,7 +59,7 @@ block main
                                 | #{item.tour.code}
                               //- Đơn giá từng khách theo USD ($)
                               .text-primary.fw-semibold.small.mt-1
-                                | $#{item.priceSpecial.toLocaleString('en-US')} / guest
+                                | $#{item.priceSpecial.toLocaleString('en-US')} #{t('cart.per_guest')}
 
                         // Điều chỉnh Số lượng
                         td.text-center.py-3
@@ -93,24 +93,24 @@ block main
                           button.btn.btn-light.btn-sm.rounded-circle.text-danger.btn-delete-item(
                             type="button"
                             data-id=item.id
-                            title="Delete Tour"
+                            title=t('cart.delete_title')
                           )
                             i.fa-solid.fa-trash-can
 
         // CỘT PHẢI: Sticky Checkout Summary Card
         .col-12.col-lg-4
           .card.border-0.shadow-sm.rounded-4.p-4.sticky-top(style="top: 90px; z-index: 10;")
-            h5.fw-bold.text-dark.mb-4 Order Summary
+            h5.fw-bold.text-dark.mb-4 #{t('cart.summary_title')}
 
             //- Tạm tính theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-3
-              span.text-muted Provisional calculation
+              span.text-muted #{t('cart.subtotal')}
               span.fw-bold.text-dark#cartSubtotal(data-value=cart.totalPrice)
                 | $#{cart.totalPrice.toLocaleString('en-US')}
 
             //- Số tiền giảm giá theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-3
-              span.text-muted Discount
+              span.text-muted #{t('cart.discount')}
               span.fw-bold.text-success#cartDiscount(data-value=discountAmount)
                 | -$#{discountAmount.toLocaleString('en-US')}
 
@@ -118,31 +118,31 @@ block main
 
             //- Tổng thanh toán cuối cùng theo USD ($)
             .d-flex.justify-content-between.align-items-center.mb-4
-              span.fw-bold.fs-5.text-dark Total amount
+              span.fw-bold.fs-5.text-dark #{t('cart.total_amount')}
               div.text-end
                 .fw-bold.fs-4.text-danger#cartTotal(data-value=finalTotal)
                   | $#{finalTotal.toLocaleString('en-US')}
-                .text-muted.small (VAT included)
+                .text-muted.small #{t('cart.vat_included')}
 
             // Form Mã Giảm Giá
             .mb-4
-              label.form-label.small.fw-bold.text-secondary Promo code
+              label.form-label.small.fw-bold.text-secondary #{t('cart.promo_label')}
               .input-group
                 input.form-control#inputVoucher(
                   type="text"
-                  placeholder="Enter discount code"
+                  placeholder=t('cart.promo_placeholder')
                   value=voucherCode
                   readonly=voucherCode ? true : false
                 )
                 if voucherCode
-                  button.btn.btn-outline-danger.btn-applied#btnApplyVoucher(type="button") Cancel
+                  button.btn.btn-outline-danger.btn-applied#btnApplyVoucher(type="button") #{t('cart.cancel_voucher')}
                 else
-                  button.btn.btn-outline-primary#btnApplyVoucher(type="button") Apply
+                  button.btn.btn-outline-primary#btnApplyVoucher(type="button") #{t('cart.apply_voucher')}
 
             // Nút Thanh Toán
             a.btn.btn-gradient-primary.w-100.py-3.fw-bold.rounded-3.shadow-sm.fs-6(href="/checkout")
               i.fa-solid.fa-credit-card.me-2
-              | Book a tour
+              | #{t('cart.checkout_btn')}
 
 block script
   script(src="/client/js/cart.js")

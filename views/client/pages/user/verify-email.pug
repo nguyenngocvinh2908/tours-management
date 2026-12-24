@@ -1,0 +1,9 @@
+extends ../../layouts/auth.pug
+
+block main
+  .auth-header
+    h2.auth-title #{titlePage}
+    p.auth-subtitle(class=success ? 'text-success' : 'text-danger')= message
+
+  .auth-footer
+    a(href="/user/login") #{t ? t('auth_verify.back_to_login') : 'Quay lại đăng nhập'}
